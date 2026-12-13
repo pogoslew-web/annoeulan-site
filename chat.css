@@ -97,6 +97,16 @@ html.has-chat .to-top{bottom:88px}
 @media (max-width:760px){
   .ch-fab{right:14px;bottom:calc(76px + env(safe-area-inset-bottom));height:48px;width:48px;padding:0;justify-content:center;border-radius:50%}
   .ch-fab-label{display:none}
+  html.has-chat-nav .ch-fab{display:none!important}
+  html.has-chat-nav .to-top{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+  html.has-chat-nav #toast-container{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+  .mnav .mnav-chat svg{color:inherit}
+  .mnav .mnav-chat.active{color:#00f0ff}
+  .mnav .mnav-chat.active:before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:#00f0ff;box-shadow:0 0 12px #00f0ff}
+  .mnav-badge{position:absolute;top:5px;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff2e9a;color:#fff;font:800 11px/18px 'Segoe UI',Arial,sans-serif;text-align:center;box-shadow:0 0 0 2px #0a0618}
+  .mnav-badge[hidden]{display:none}
+  /* panneau du chat au-dessus de la barre du bas, qui reste visible */
+  html.has-chat-nav .ch-panel{bottom:calc(62px + env(safe-area-inset-bottom));height:auto;z-index:1100}
   html.has-mnav.has-chat .to-top{bottom:calc(136px + env(safe-area-inset-bottom))}
   html.has-chat #toast-container{bottom:calc(136px + env(safe-area-inset-bottom))}
   .ch-panel{inset:0;width:auto;height:auto;height:100dvh;border-radius:0;border:0;animation:none}

@@ -84,6 +84,24 @@
   document.body.appendChild(fab);
   var list = panel.querySelector('.ch-list'), foot = panel.querySelector('.ch-foot'), jump = panel.querySelector('.ch-jump'),
     onlineEl = panel.querySelector('.ch-online'), badge = fab.querySelector('.ch-badge'), soundBtn = panel.querySelector('.ch-sound');
+  // Téléphone : onglet « Chat » dans la barre du bas (créée par mobile-nav.js), à la place de la bulle flottante
+  var navBtn = null, navBadge = null;
+  function addNav() {
+    var bar = document.querySelector('.mnav');
+    if (!bar || navBtn) return;
+    navBtn = document.createElement('button');
+    navBtn.type = 'button'; navBtn.className = 'mnav-chat';
+    navBtn.setAttribute('aria-controls', 'ch-panel'); navBtn.setAttribute('aria-expanded', 'false');
+    navBtn.innerHTML = ICON.chat.replace('stroke-width="2"', 'stroke-width="1.9"') + '<span>Chat</span><b class="mnav-badge" hidden></b>';
+    bar.insertBefore(navBtn, bar.querySelector('.mnav-more'));
+    navBadge = navBtn.querySelector('.mnav-badge');
+    navBtn.addEventListener('click', function () {
+      var sheet = document.querySelector('.mnav-sheet.open');
+      if (sheet) { sheet.classList.remove('open'); var mb = document.querySelector('.mnav-more'); if (mb) mb.setAttribute('aria-expanded', 'false'); }
+      setOpen(!S.open);
+    });
+    document.documentElement.classList.add('has-chat-nav');
+  }
   function syncSound() {
     var on = soundOn();
     soundBtn.innerHTML = on ? ICON.bell : ICON.bellOff;
@@ -165,6 +183,7 @@
     document.title = n && (!S.open || document.hidden) ? '(' + (n > 9 ? '9+' : n) + ') ' + t : t;
     fab.classList.toggle('has-new', !!n && !S.open);
     fab.setAttribute('aria-label', 'Ouvrir le chat' + (n && !S.open ? ' (' + n + ' nouveau' + (n > 1 ? 'x' : '') + ' message' + (n > 1 ? 's' : '') + ')' : ''));
+    if (navBadge) { navBadge.hidden = badge.hidden; navBadge.textContent = badge.textContent; navBtn.setAttribute('aria-label', fab.getAttribute('aria-label') || 'Chat'); }
   }
   function markSeen() { if (S.open && S.last > S.seen) { S.seen = S.last; ls.set(SEEN_KEY, S.seen); } unread(); }
 
@@ -194,7 +213,7 @@
     S.last = Math.max(full ? 0 : S.last, d.last);
     onlineEl.textContent = S.online.length ? S.online.length + ' en ligne : ' + S.online.slice(0, 6).join(', ') + (S.online.length > 6 ? '…' : '') : 'Personne d’autre pour l’instant';
     if (wasOn !== S.on) footer();
-    if (!S.up) { S.up = true; fab.hidden = false; document.documentElement.classList.add('has-chat'); footer(); render(true); }
+    if (!S.up) { S.up = true; fab.hidden = false; addNav(); document.documentElement.classList.add('has-chat'); footer(); render(true); }
     else if (changed || forceStick) { render(stick); if (!stick && changed) jump.hidden = false; }
     markSeen();
     if (S.needFull && !full) { clearTimeout(S.timer); S.timer = setTimeout(poll, 50); }
@@ -226,8 +245,9 @@
   function setOpen(o) {
     S.open = o;
     panel.hidden = !o; fab.setAttribute('aria-expanded', String(o));
+    if (navBtn) { navBtn.setAttribute('aria-expanded', String(o)); navBtn.classList.toggle('active', o); }
     document.documentElement.classList.toggle('ch-is-open', o);
-    if (o) { footer(); render(true); poll(); } else fab.focus({ preventScroll: true });
+    if (o) { footer(); render(true); poll(); } else (navBtn && navBtn.offsetParent ? navBtn : fab).focus({ preventScroll: true });
     markSeen();
   }
   fab.addEventListener('click', function () { setOpen(!S.open); });
