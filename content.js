@@ -1,28 +1,38 @@
-/* Annoeu'LAN — applique sur l'accueil le contenu géré dans le panneau d'administration (site.php).
- * Sans serveur (GitHub Pages, fichier local) : rien ne change, le site garde son contenu d'origine. */
+/* Annoeu'LAN — applique sur l'accueil le contenu géré dans le panneau d'administration.
+ * Sur le serveur de la LAN : site.php (admin.php), avec inscriptions aux tournois en direct.
+ * Sur le site en ligne (GitHub Pages) : content/site.json, publié par admin.html. */
 (function () {
   'use strict';
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var NAME_KEY = 'annoeulan-vote:name';
   var myName = function () { try { return JSON.parse(localStorage.getItem(NAME_KEY) || '""') || ''; } catch (e) { return ''; } };
   var setName = function (v) { try { localStorage.setItem(NAME_KEY, JSON.stringify(v)); } catch (e) {} };
-  var online = false, data = null, lastKey = '';
+  var online = false, isStatic = false, data = null, lastKey = '';
   var adminLinks = [].slice.call(document.querySelectorAll('a')).filter(function (a) { return /panel d.administration|^\s*Administration\s*$/i.test(a.textContent); });
 
-  /* lien « Administration » : vers le panneau si le serveur de la LAN répond, sinon explication */
-  adminLinks.forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      if (online) return;
-      e.preventDefault();
-      alert('Le panneau d’administration est accessible uniquement sur le réseau de la LAN, depuis le site servi par le serveur de l’association (adresse : ' + ((document.querySelector('.srv-ip') || {}).textContent || 'serveur LAN') + '/admin.php).');
-    });
-  });
+  /* lien « Administration » : admin.php si le serveur de la LAN répond, sinon le panneau en ligne */
+  adminLinks.forEach(function (a) { a.setAttribute('href', 'admin.html'); a.setAttribute('rel', 'nofollow'); });
 
   function fetchSite(body) {
     var opts = body ? { method: 'POST', body: body, cache: 'no-store' } : { cache: 'no-store' };
     return fetch('site.php' + (body ? '' : '?t=' + Date.now()), opts).then(function (r) { return r.text(); }).then(function (t) {
       var d = JSON.parse(t);
       if (!d || d.api !== 'annoeulan-site') throw new Error('nojson');
+      return d;
+    });
+  }
+
+  /* contenu publié par le panneau en ligne : même format que site.php, filtré et trié ici */
+  function fetchStatic() {
+    return fetch('content/site.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('nojson'); return r.json(); }).then(function (d) {
+      if (!d || d.api !== 'annoeulan-site') throw new Error('nojson');
+      var rank = { open: 0, running: 1, closed: 2, done: 3 };
+      d.tournaments = (d.tournaments || []).filter(function (t) { return !t.hidden; }).map(function (t) {
+        return { id: t.id, name: t.name, game: t.game, game_name: t.game_name || '', date: t.date || '', format: t.format || '', description: t.description || '',
+          max: +t.max || 0, status: t.status, winner: t.winner || '', players: (t.players || []).map(function (p) { return typeof p === 'string' ? p : p.name; }) };
+      }).sort(function (a, b) { return ((rank[a.status] || 9) - (rank[b.status] || 9)) || String(a.date).localeCompare(String(b.date)); });
+      if (Array.isArray(d.news)) d.news = d.news.slice().sort(function (a, b) { return (!!b.pinned - !!a.pinned) || String(b.date).localeCompare(String(a.date)); });
+      d.admin = false;
       return d;
     });
   }
@@ -128,7 +138,9 @@
       var mine = me && t.players.some(function (p) { return p.toLowerCase() === me.toLowerCase(); });
       var full = t.max > 0 && t.players.length >= t.max;
       var form = '';
-      if (t.status === 'open') {
+      if (t.status === 'open' && isStatic) {
+        form = full ? '<p class="al-t-full">Complet</p>' : '<p class="vt-muted">Inscriptions auprès de l’organisateur' + (t.max ? ' (' + (t.max - t.players.length) + ' place' + (t.max - t.players.length > 1 ? 's' : '') + ' restante' + (t.max - t.players.length > 1 ? 's' : '') + ')' : '') + '.</p>';
+      } else if (t.status === 'open') {
         form = mine
           ? '<div class="al-t-row"><span class="al-t-ok">✓ Tu es inscrit·e sous « ' + esc(me) + ' »</span><button class="vt-btn vt-btn-ghost" data-unreg="' + esc(t.id) + '">Me désinscrire</button></div>'
           : full ? '<p class="al-t-full">Complet</p>'
@@ -186,7 +198,17 @@
       if (!online) { online = true; adminLinks.forEach(function (a) { a.setAttribute('href', 'admin.php'); }); }
       apply(d);
       setTimeout(load, document.hidden ? 60000 : 20000);
-    }).catch(function () { if (online) setTimeout(load, 60000); });
+    }).catch(function () {
+      if (online) return setTimeout(load, 60000);
+      loadStatic();
+    });
+  }
+  function loadStatic() {
+    fetchStatic().then(function (d) {
+      isStatic = true;
+      apply(d);
+      setTimeout(loadStatic, document.hidden ? 300000 : 120000);
+    }).catch(function () { if (isStatic) setTimeout(loadStatic, 300000); });
   }
   if (location.protocol !== 'file:') load();
 })();

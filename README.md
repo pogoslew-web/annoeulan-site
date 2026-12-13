@@ -23,3 +23,15 @@ Fichiers à copier sur le serveur LAN (à côté de `index.html`) : `admin.php`,
 - Ce qu'on peut gérer : bandeau d'annonce, actualités, règles, tournois (inscriptions, places, vainqueur), statut et note de chaque jeu (dispo, bientôt, bug, masqué…), votes et tirages (clore, annuler, retirer un joueur, réserver les votes à l'organisateur), IP du serveur, date de la prochaine LAN, sauvegarde/restauration en JSON et journal des actions.
 - Code oublié : supprimer `data/admin.json.php` sur le serveur, puis rouvrir `admin.php` pour en choisir un nouveau.
 - Sur GitHub Pages, le site reste statique : le lien « Administration » affiche seulement un message.
+
+## Panneau d'administration en ligne (GitHub Pages)
+
+Adresse : https://pogoslew-web.github.io/annoeulan-site/admin.html (aussi via le lien « Administration » en bas du site).
+
+- Le site en ligne n'a pas de serveur : le panneau enregistre le contenu dans `content/site.json`, directement dans ce dépôt, et le site se met à jour tout seul en une minute environ.
+- **Première connexion sur un appareil** : il faut un jeton GitHub *fine-grained* limité au dépôt `annoeulan-site`, avec la permission **Contents : Read and write** (https://github.com/settings/personal-access-tokens/new), puis choisir un code. Le jeton est chiffré avec ce code (AES-GCM, PBKDF2) et reste uniquement dans le navigateur.
+- Ensuite, seul le code est demandé. 5 codes faux = 5 minutes de blocage ; verrouillage automatique après 30 minutes d'inactivité.
+- Sans jeton valide, personne ne peut rien modifier, même en ouvrant `admin.html`.
+- Code oublié : « Réinitialiser cet appareil » sur l'écran de connexion, puis saisir à nouveau un jeton.
+- Pour couper tout accès : supprimer le jeton sur https://github.com/settings/personal-access-tokens.
+- En ligne, les inscriptions aux tournois se font par l'organisateur dans le panneau (pas de serveur pour les joueurs). Pendant la LAN, le serveur garde son propre panneau `admin.php`, avec inscriptions et votes en direct.
