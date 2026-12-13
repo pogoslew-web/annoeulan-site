@@ -41,3 +41,7 @@ Adresse : https://pogoslew-web.github.io/annoeulan-site/admin.html (aussi via le
 - Pendant la LAN (site servi par le serveur, avec `site.php`), les joueurs proposent des jeux et votent depuis l'accueil : un vote par appareil, que l'on peut retirer ; 3 propositions maximum par appareil et par heure. Les jeux déjà au catalogue et les doublons sont signalés pendant la saisie.
 - Sur le site en ligne, le classement est affiché en lecture seule.
 - Dans les panneaux d'administration, onglet **Suggestions** : marquer une suggestion « Retenu », « Ajouté au catalogue » ou « Refusé » (masquée du site), ou la supprimer.
+
+## Images
+
+Toutes les images des jeux (bannières, jaquettes, captures) sont hébergées dans le dépôt, dans `assets/img/` (`steam/<appid>/` et `wiki/`). Le site n'a besoin d'aucun accès à Internet pendant la LAN. Les grandes captures sont réduites à 1280 px et les miniatures à 600 px.
