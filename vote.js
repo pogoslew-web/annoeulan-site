@@ -30,7 +30,7 @@
     var id = href ? href.replace(/^.*\//, '').replace(/\.html$/, '') : (card.dataset.name || '').replace(/[^a-z0-9]+/g, '-');
     var tags = (card.dataset.tags || '').toLowerCase().split(',').map(function (s) { return s.trim(); });
     var banner = card.querySelector('.game-banner');
-    var img = banner && (banner.getAttribute('style') || '').match(/url\(['"]?([^'")]+)/);
+    var img = banner && (banner.getAttribute('data-bg') ? [0, banner.getAttribute('data-bg')] : (banner.getAttribute('style') || '').match(/url\(['"]?([^'")]+)/));
     var h2 = card.querySelector('h2');
     var meta = card.querySelector('.game-meta');
     var dl = card.querySelector('.btn-download');

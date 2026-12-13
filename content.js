@@ -88,6 +88,7 @@
       var o = over && over[id];
       if (card.dataset.alState === JSON.stringify(o || null)) return;
       card.innerHTML = original.get(card);
+      if (window.alLazy) window.alLazy(card);
       card.classList.remove('al-hidden');
       card.dataset.alState = JSON.stringify(o || null);
       if (!o) return;
@@ -302,12 +303,13 @@
       if (v && !v.disabled) {
         v.disabled = true;
         var sid = v.dataset.vote;
-        state.list.forEach(function (x) { if (x.id === sid) { x.voted = !x.voted; x.votes += x.voted ? 1 : -1; } });
-        render();                                          // affichage immédiat, confirmé par le serveur
+        var flip = function () { state.list.forEach(function (x) { if (x.id === sid) { x.voted = !x.voted; x.votes += x.voted ? 1 : -1; } }); };
+        flip(); state.key = '';                            // affichage immédiat, confirmé par le serveur
+        render();
         fetchSite(new URLSearchParams({ action: 'sugg_vote', sid: sid })).then(function (d) {
           apply(d);
           if (!d.ok) say(d.error || 'Vote impossible.', false);
-        }).catch(function () { say('Serveur de la LAN injoignable.', false); });
+        }).catch(function () { flip(); render(); say('Serveur de la LAN injoignable.', false); });
       }
     });
     function syncSort() { [].forEach.call(box.querySelectorAll('[data-sort]'), function (b) { var on = b.dataset.sort === state.sort; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
@@ -315,6 +317,9 @@
     return {
       update: function (list, mode) {
         setMode(mode);
+        var k = mode + '|' + JSON.stringify(list);
+        if (k === state.key) return;
+        state.key = k;
         if (Array.isArray(list)) state.list = list.map(function (g) { return { id: g.id, jeu: g.jeu, pseudo: g.pseudo || '', votes: +g.votes || 0, at: +g.at || 0, status: g.status || '', voted: !!g.voted }; });
         var focus = document.activeElement && box.contains(document.activeElement) && document.activeElement.matches('input');
         render(); if (!focus) checkInput();

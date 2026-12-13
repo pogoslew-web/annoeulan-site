@@ -637,10 +637,28 @@ body{display:block;}
 <link rel="stylesheet" href="mobile-nav.css">
 <style id="polish-v2">.tags-bar{align-items:center}.tags-bar .tag-group{flex:none;font:700 .62rem var(--font-mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);opacity:.75;padding:0 2px 0 8px}.tags-bar .tag-group{color:var(--neon-cyan,#00f0ff);opacity:.9}.tags-bar .tag-break{flex-basis:100%;height:0}.tags-bar .tag-group-inline{margin-left:14px}@media (max-width:760px){.tags-bar{flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100%;min-width:0;width:auto;box-sizing:border-box;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:6px;mask-image:linear-gradient(90deg,#000 88%,transparent)}.tags-bar::-webkit-scrollbar{display:none}.tags-bar .tag-btn{flex:none!important}.tags-bar .tag-break{display:none}.tags-bar .tag-group{padding-left:10px}}</style>
 <link rel="stylesheet" href="content.css">
+<style id="perf-v1">
+/* Fond photo sur une couche fixe composée par le GPU (au lieu d'un background-attachment:fixed redessiné à chaque scroll) */
+html{background:var(--void)}
+body{background:transparent!important}
+#bg-photo{position:fixed;inset:0;z-index:0;pointer-events:none;transform:translateZ(0);background:linear-gradient(180deg,rgba(10,1,24,.72) 0%,rgba(10,1,24,.55) 40%,rgba(10,1,24,.82) 100%),url('assets/theme-bg.jpg') center/cover no-repeat,var(--void)}
+/* Lignes de balayage : plus de mix-blend-mode (fusion recalculée sur tout l'écran à chaque image) */
+body::before{mix-blend-mode:normal!important;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.018) 0,rgba(255,255,255,.018) 1px,transparent 1px,transparent 3px)!important;transform:translateZ(0)}
+#bg-canvas{transform:translateZ(0)}
+/* Cartes hors écran : rendu différé par le navigateur */
+.games-grid>.game-card{content-visibility:auto;contain-intrinsic-size:auto 360px}
+.games-grid.list-mode>.game-card{contain-intrinsic-size:auto 120px}
+.game-banner[data-bg]{background-color:rgba(20,12,40,.6)}
+/* Pendant le défilement : on coupe les flous d'arrière-plan des panneaux (le plus coûteux) */
+html.is-scrolling .game-card,html.is-scrolling .tourn-card,html.is-scrolling .poll-card,html.is-scrolling .lan-card,html.is-scrolling .finished-card,html.is-scrolling .tag-btn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.is-scrolling .game-card:hover{transform:none}
+@media (max-width:760px),(hover:none){.game-card,.tourn-card,.poll-card,.lan-card,.finished-card,.tag-btn,.server-status,.legal-notice,.tourn-section,.champion-banner{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}#bg-canvas{display:none}}
+</style>
 </head>
 <body>
 <div id="toast-container"></div>
-<canvas id="bg-canvas"></canvas>
+<div id="bg-photo" aria-hidden="true"></div><canvas id="bg-canvas"></canvas>
 
 <div class="sidebar">
     <a class="logo" href="#" id="brand-home" aria-label="Ouvrir l'accueil">
@@ -876,7 +894,7 @@ body{display:block;}
         <p class="no-result-msg" id="games-no-result" style="display:none;">Aucun jeu ne correspond à votre recherche.</p>
     <div class="games-grid catalogue-grid" id="games-grid">
                 <div class="game-card" data-name="age of empires ii" data-tags="rts,versus,coopération,8 joueurs" data-players="8" data-search="aoe aoe2 aoe ii age of empire 2 hd rts versus coopération 8 joueurs" data-size="4123107328" data-added="1790587207">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/813780/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/813780/header.jpg">
                     <span class="size-badge">3.8 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -892,7 +910,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="age of empires iii" data-tags="rts,versus,coopération,8 joueurs" data-players="8" data-search="aoe3 aoe iii age of empire 3 rts versus coopération 8 joueurs" data-size="2897633280" data-added="1789741265">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105450/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105450/header.jpg">
                     <span class="size-badge">2.7 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -908,7 +926,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="age of mythology: extended edition" data-tags="rts,versus,coopération,8 joueurs" data-players="8" data-search="aom mythologie rts versus coopération 8 joueurs" data-size="2154375730" data-added="1789735190">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/266840/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/266840/header.jpg">
                     <span class="size-badge">2 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -924,7 +942,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="alien swarm: reactive drop" data-tags="action,coopération,gratuit,8 joueurs" data-players="8" data-search="alien swarm reactive drop asrd vue du dessus action coopération gratuit 8 joueurs" data-size="3736856689" data-added="1782284517">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/563560/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/563560/header.jpg">
                     <span class="size-badge">3.5 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -940,7 +958,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="among us" data-tags="déduction sociale,versus,4 à 15 joueurs" data-players="15" data-search="imposteur loup garou déduction sociale versus 4 à 15 joueurs" data-size="669659986" data-added="1795627856">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/945360/d611f3f87743b5121532023b1d3ee2dd0e96e772/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/945360/d611f3f87743b5121532023b1d3ee2dd0e96e772/header.jpg">
                     <span class="size-badge">639 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -956,7 +974,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="army men rts" data-tags="rts,versus,4 joueurs" data-players="4" data-search="petits soldats rts versus 4 joueurs" data-size="302461483" data-added="1782115955">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/694500/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/694500/header.jpg">
                     <span class="size-badge">288 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -972,7 +990,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="battlefield 2" data-tags="fps,versus,64 joueurs" data-players="64" data-search="bf2 bf 2 fps versus 64 joueurs" data-size="3796193265" data-added="1789727324">
-                <div class="game-banner" style="background-image:url('https://upload.wikimedia.org/wikipedia/en/6/62/Battlefield2Cover.jpg');">
+                <div class="game-banner" data-bg="https://upload.wikimedia.org/wikipedia/en/6/62/Battlefield2Cover.jpg">
                     <span class="size-badge">3.5 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -988,7 +1006,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="battlefield 1942" data-tags="fps,seconde guerre mondiale,versus,64 joueurs" data-players="64" data-search="bf1942 bf 1942 ww2 fps seconde guerre mondiale versus 64 joueurs" data-size="1876582400" data-added="1789726046">
-                <div class="game-banner" style="background-image:url('https://upload.wikimedia.org/wikipedia/en/2/27/Battlefield_1942_Box_Art.jpg');">
+                <div class="game-banner" data-bg="https://upload.wikimedia.org/wikipedia/en/2/27/Battlefield_1942_Box_Art.jpg">
                     <span class="size-badge">1.7 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1004,7 +1022,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card status-upcoming" data-name="battlefield 2142" data-tags="fps,versus,64 joueurs" data-players="64" data-search="bf2142 bf 2142 fps versus 64 joueurs" data-size="3574971614" data-added="1795627432">
-                <div class="game-banner" style="background-image:url('https://upload.wikimedia.org/wikipedia/en/3/30/Battlefield_2142_box_art.jpg');">
+                <div class="game-banner" data-bg="https://upload.wikimedia.org/wikipedia/en/3/30/Battlefield_2142_box_art.jpg">
                     <span class="status-badge-corner sb-upcoming"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 14"/></svg> À venir</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1020,7 +1038,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card status-bug" data-name="battlefield vietnam" data-tags="fps,versus,64 joueurs" data-players="64" data-search="bfv bf vietnam fps versus 64 joueurs" data-size="1754551689" data-added="1789725356">
-                <div class="game-banner" style="background-image:url('https://upload.wikimedia.org/wikipedia/en/2/29/Battlefield_Vietnam_Coverart.png');">
+                <div class="game-banner" data-bg="https://upload.wikimedia.org/wikipedia/en/2/29/Battlefield_Vietnam_Coverart.png">
                     <span class="status-badge-corner sb-bug"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="7" x2="12" y2="13"/><circle cx="12" cy="16.5" r="0.9" fill="currentColor" stroke="none"/></svg> Bug signalé</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1036,7 +1054,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="blobby volley 2" data-tags="sport,arcade,versus,gratuit,4 joueurs" data-players="4" data-search="volley volleyball sport arcade versus gratuit 4 joueurs" data-size="2425071" data-added="1782768619">
-                <div class="game-banner" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/8/8e/Blobby_Volley_2_Logo.jpg');">
+                <div class="game-banner" data-bg="https://upload.wikimedia.org/wikipedia/commons/8/8e/Blobby_Volley_2_Logo.jpg">
                     <span class="size-badge">2 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1052,7 +1070,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="blur" data-tags="course,arcade,versus,20 joueurs" data-players="20" data-search="voiture course arcade versus 20 joueurs" data-size="5588510720" data-added="1274856459">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/42640/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/42640/header.jpg">
                     <span class="size-badge">5.2 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1068,7 +1086,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card status-upcoming" data-name="call of duty 2" data-tags="fps,seconde guerre mondiale,versus,32 joueurs" data-players="32" data-search="cod2 cod 2 ww2 fps seconde guerre mondiale versus 32 joueurs" data-size="3673905748" data-added="1781849111">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2630/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2630/header.jpg">
                     <span class="status-badge-corner sb-upcoming"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 14"/></svg> À venir</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1084,7 +1102,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="call of duty 4: modern warfare" data-tags="fps,versus,18 joueurs" data-players="18" data-search="cod4 cod 4 mw mw1 fps versus 18 joueurs" data-size="7114270681" data-added="1789650153">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/7940/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/7940/header.jpg">
                     <span class="size-badge">6.6 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1100,7 +1118,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card missing status-upcoming" data-name="call of duty: modern warfare 2" data-tags="fps,versus,18 joueurs" data-players="18" data-search="cod6 mw2 modern warfare ii fps versus 18 joueurs" data-size="0" data-added="1796843646">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/10180/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/10180/header.jpg">
                     <span class="status-badge-corner sb-upcoming"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 14"/></svg> À venir</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1116,7 +1134,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="call of duty: black ops" data-tags="fps,versus,18 joueurs" data-players="18" data-search="cod7 bo bo1 black ops 1 fps versus 18 joueurs" data-size="11329816130" data-added="1783084810">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/42700/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/42700/header.jpg">
                     <span class="size-badge">10.6 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1132,7 +1150,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card missing status-upcoming" data-name="call of duty: modern warfare 3" data-tags="fps,versus,18 joueurs" data-players="18" data-search="cod8 mw3 modern warfare iii fps versus 18 joueurs" data-size="0" data-added="1796843646">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/42680/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/42680/header.jpg">
                     <span class="status-badge-corner sb-upcoming"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 14"/></svg> À venir</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1148,7 +1166,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="chivalry: medieval warfare" data-tags="action,médiéval,versus,32 joueurs" data-players="32" data-search="chivalry épée chevalier action médiéval versus 32 joueurs" data-size="8738854046" data-added="1782187244">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/219640/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/219640/header.jpg">
                     <span class="size-badge">8.1 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1164,7 +1182,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="counter-strike: source" data-tags="fps,tactique,versus,32 joueurs" data-players="32" data-search="cs css counter strike cs source fps tactique versus 32 joueurs" data-size="2030964633" data-added="1379488853">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/240/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/240/header.jpg">
                     <span class="size-badge">1.9 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1180,7 +1198,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="crysis" data-tags="fps,versus,16 joueurs" data-players="16" data-search="crysis 1 fps versus 16 joueurs" data-size="7548985984" data-added="1783323129">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/17300/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/17300/header.jpg">
                     <span class="size-badge">7 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1196,7 +1214,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="day of defeat: source" data-tags="fps,seconde guerre mondiale,versus,32 joueurs" data-players="32" data-search="dod dods ww2 fps seconde guerre mondiale versus 32 joueurs" data-size="3872181366" data-added="1796199364">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/300/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/300/header.jpg">
                     <span class="size-badge">3.6 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1212,7 +1230,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="far cry 2" data-tags="fps,monde ouvert,versus,16 joueurs" data-players="16" data-search="fc2 farcry fps monde ouvert versus 16 joueurs" data-size="2710005112" data-added="1781843276">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/19900/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/19900/header.jpg">
                     <span class="size-badge">2.5 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1228,7 +1246,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="flatout 2" data-tags="course,arcade,versus,8 joueurs" data-players="8" data-search="flatout flat out destruction course arcade versus 8 joueurs" data-size="2262274345" data-added="1782050383">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2990/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2990/header.jpg">
                     <span class="size-badge">2.1 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1244,7 +1262,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="garry&#039;s mod" data-tags="bac à sable,coopération,versus,32 joueurs" data-players="32" data-search="gmod garrys mod sandbox prop hunt bac à sable coopération versus 32 joueurs" data-size="4130953754" data-added="1791878703">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4000/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4000/header.jpg">
                     <span class="size-badge">3.8 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1260,7 +1278,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="grand theft auto iii" data-tags="action-aventure,monde ouvert,solo" data-players="1" data-search="gta gta3 gta iii action-aventure monde ouvert solo" data-size="1965935059" data-added="1783321206">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12100/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12100/header.jpg">
                     <span class="size-badge">1.8 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1276,7 +1294,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="grand theft auto iv" data-tags="action-aventure,monde ouvert,versus,coopération,16 joueurs" data-players="16" data-search="gta gta4 gta iv action-aventure monde ouvert versus coopération 16 joueurs" data-size="12652362752" data-added="1782773540">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12210/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12210/header.jpg">
                     <span class="size-badge">11.8 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1292,7 +1310,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="halo: combat evolved" data-tags="fps,versus,16 joueurs" data-players="16" data-search="halo 1 halo ce fps versus 16 joueurs" data-size="729145799" data-added="1782767569">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1064221/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1064221/header.jpg">
                     <span class="size-badge">695 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1308,7 +1326,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="halo 2" data-tags="fps,versus,16 joueurs" data-players="16" data-search="halo2 fps versus 16 joueurs" data-size="4612530746" data-added="1782112984">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1064270/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1064270/header.jpg">
                     <span class="size-badge">4.3 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1324,7 +1342,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="killing floor" data-tags="fps,coopération,6 joueurs" data-players="6" data-search="kf zombies fps coopération 6 joueurs" data-size="3481213869" data-added="1782107257">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/header.jpg">
                     <span class="size-badge">3.2 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1340,7 +1358,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card missing" data-name="left 4 dead 2" data-tags="fps,coopération,versus,8 joueurs" data-players="8" data-search="l4d2 l4d left for dead zombies fps coopération versus 8 joueurs" data-size="0" data-added="1796843647">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/550/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/550/header.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1355,7 +1373,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="minecraft" data-tags="bac à sable,survie,coopération,8 joueurs" data-players="8" data-search="mc construction cubes bac à sable survie coopération 8 joueurs" data-size="224638449" data-added="1781641194">
-                <div class="game-banner" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/8/84/Minecraft_Logo_%28higher_quality%29.png');">
+                <div class="game-banner" data-bg="https://upload.wikimedia.org/wikipedia/commons/8/84/Minecraft_Logo_%28higher_quality%29.png">
                     <span class="size-badge">214 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1371,7 +1389,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="need for speed: most wanted" data-tags="course,versus,8 joueurs" data-players="8" data-search="nfs nfsmw most wanted voiture course versus 8 joueurs" data-size="2256260289" data-added="1782099050">
-                <div class="game-banner" style="background-image:url('https://upload.wikimedia.org/wikipedia/en/8/8e/Need_for_Speed_Most_Wanted_Box_Art.jpg');">
+                <div class="game-banner" data-bg="https://upload.wikimedia.org/wikipedia/en/8/8e/Need_for_Speed_Most_Wanted_Box_Art.jpg">
                     <span class="size-badge">2.1 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1387,7 +1405,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="quake iii arena" data-tags="fps,versus,16 joueurs" data-players="16" data-search="q3 quake 3 q3a fps versus 16 joueurs" data-size="921208515" data-added="1790583830">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2200/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2200/header.jpg">
                     <span class="size-badge">879 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1403,7 +1421,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card missing" data-name="race driver: grid" data-tags="course,versus,12 joueurs" data-players="12" data-search="grid voiture course versus 12 joueurs" data-size="0" data-added="1796843647">
-                <div class="game-banner" style="background-image:url('https://upload.wikimedia.org/wikipedia/en/f/f1/Race_Driver_-_GRID_%28box_art%29.png');">
+                <div class="game-banner" data-bg="https://upload.wikimedia.org/wikipedia/en/f/f1/Race_Driver_-_GRID_%28box_art%29.png">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1418,7 +1436,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="re-volt 1.1" data-tags="course,arcade,versus,12 joueurs" data-players="12" data-search="revolt voitures télécommandées rc course arcade versus 12 joueurs" data-size="442878771" data-added="1795626167">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/287310/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/287310/header.jpg">
                     <span class="size-badge">422 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1434,7 +1452,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card status-upcoming" data-name="rise of nations: extended edition" data-tags="rts,versus,coopération,8 joueurs" data-players="8" data-search="ron rts versus coopération 8 joueurs" data-size="1345836968" data-added="1782768619">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/287450/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/287450/header.jpg">
                     <span class="status-badge-corner sb-upcoming"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 14"/></svg> À venir</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1450,7 +1468,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="serious sam: the second encounter" data-tags="fps,coopération,versus,16 joueurs" data-players="16" data-search="serious sam 2 tse ss fps coopération versus 16 joueurs" data-size="524692561" data-added="1782768103">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41060/2ba89e944645c62154414fd6acc344dae5e46a7d/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41060/2ba89e944645c62154414fd6acc344dae5e46a7d/header.jpg">
                     <span class="size-badge">500 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1466,7 +1484,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="sniper: ghost warrior" data-tags="fps,tir de précision,versus,12 joueurs" data-players="12" data-search="sgw sniper fps tir de précision versus 12 joueurs" data-size="7504320414" data-added="1783322991">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/34830/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/34830/header.jpg">
                     <span class="size-badge">7 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1482,7 +1500,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="star wars: battlefront ii" data-tags="fps,tps,versus,32 joueurs" data-players="32" data-search="swbf2 battlefront 2 fps tps versus 32 joueurs" data-size="6771595725" data-added="1782127391">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/6060/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/6060/header.jpg">
                     <span class="size-badge">6.3 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1498,7 +1516,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="star wars episode i: racer" data-tags="course,versus,8 joueurs" data-players="8" data-search="podracer racer course versus 8 joueurs" data-size="553904115" data-added="1781770022">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/808910/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/808910/header.jpg">
                     <span class="size-badge">528 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1514,7 +1532,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="supertuxkart 1.5" data-tags="course,arcade,versus,écran partagé,gratuit,8 joueurs" data-players="8" data-search="stk kart tux mario kart course arcade versus écran partagé gratuit 8 joueurs" data-size="723247478" data-added="1795024486">
-                <div class="game-banner" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/3/37/Logo_de_SuperTuxKart.png');">
+                <div class="game-banner" data-bg="https://upload.wikimedia.org/wikipedia/commons/3/37/Logo_de_SuperTuxKart.png">
                     <span class="size-badge">690 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1530,7 +1548,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="swat 4" data-tags="fps,tactique,coopération,versus,16 joueurs" data-players="16" data-search="swat police fps tactique coopération versus 16 joueurs" data-size="1451087895" data-added="1791977243">
-                <div class="game-banner" style="background-image:url('https://upload.wikimedia.org/wikipedia/en/7/71/SWAT_4_Coverart.png');">
+                <div class="game-banner" data-bg="https://upload.wikimedia.org/wikipedia/en/7/71/SWAT_4_Coverart.png">
                     <span class="size-badge">1.4 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1546,7 +1564,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="team fortress 2" data-tags="fps,versus,gratuit,32 joueurs" data-players="32" data-search="tf2 tf 2 fps versus gratuit 32 joueurs" data-size="12659738199" data-added="1782248384">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/440/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/440/header.jpg">
                     <span class="size-badge">11.8 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1562,7 +1580,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="teeworlds" data-tags="arcade,plateforme,versus,gratuit,16 joueurs" data-players="16" data-search="tee 2d arcade plateforme versus gratuit 16 joueurs" data-size="20272292" data-added="1781620586">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/380840/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/380840/header.jpg">
                     <span class="size-badge">19 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1578,7 +1596,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="the ship: murder party" data-tags="déduction sociale,infiltration,versus,32 joueurs" data-players="32" data-search="the ship bateau meurtre déduction sociale infiltration versus 32 joueurs" data-size="675870787" data-added="1795623791">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2400/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2400/header.jpg">
                     <span class="size-badge">645 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1594,7 +1612,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="tom clancy&#039;s rainbow six: vegas 2" data-tags="fps,tactique,coopération,versus,16 joueurs" data-players="16" data-search="r6 r6v2 rainbow six vegas fps tactique coopération versus 16 joueurs" data-size="4895860242" data-added="1791980131">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15120/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15120/header.jpg">
                     <span class="size-badge">4.6 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1610,7 +1628,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="trackmania nations forever" data-tags="course,arcade,versus,gratuit,16 joueurs" data-players="16" data-search="tmnf trackmania tm course arcade versus gratuit 16 joueurs" data-size="527847930" data-added="1781647358">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/11020/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/11020/header.jpg">
                     <span class="size-badge">503 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1626,7 +1644,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="unreal tournament 2004" data-tags="fps,versus,32 joueurs" data-players="32" data-search="ut2004 ut 2004 ut2k4 unreal fps versus 32 joueurs" data-size="3035617705" data-added="1782148001">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/13230/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/13230/header.jpg">
                     <span class="size-badge">2.8 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1642,7 +1660,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="warhammer 40,000: dawn of war – master collection" data-tags="rts,versus,coopération,8 joueurs" data-players="8" data-search="dow warhammer 40k dawn of war rts versus coopération 8 joueurs" data-size="12686572725" data-added="1795635248">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4570/29c9530f1478894a50967fa7b83b0abb2b7f5b15/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4570/29c9530f1478894a50967fa7b83b0abb2b7f5b15/header.jpg">
                     <span class="size-badge">11.8 Go</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1658,7 +1676,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="worms armageddon" data-tags="stratégie,tour par tour,versus,8 joueurs" data-players="8" data-search="worms vers stratégie tour par tour versus 8 joueurs" data-size="609037241" data-added="1789722311">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/217200/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/217200/header.jpg">
                     <span class="size-badge">581 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1701,7 +1719,7 @@ body{display:block;}
         <p class="no-result-msg" id="solo-games-no-result" style="display:none;">Aucun jeu ne correspond à votre recherche.</p>
     <div class="games-grid catalogue-grid" id="solo-games-grid">
                 <div class="game-card missing" data-name="crazy taxi" data-tags="course,arcade,solo" data-players="1" data-search="taxi sega course arcade solo" data-size="0" data-added="1796027840">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/71230/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/71230/header.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1716,7 +1734,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card missing" data-name="cuphead" data-tags="action,plateforme,coopération,1 à 2 joueurs" data-players="2" data-search="boss run and gun action plateforme coopération 1 à 2 joueurs" data-size="0" data-added="1796027841">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/268910/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/268910/header.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1731,7 +1749,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card missing" data-name="geometry wars: retro evolved" data-tags="shoot&#039;em up,arcade,solo" data-players="1" data-search="geometry wars shmup shoot&#039;em up arcade solo" data-size="0" data-added="1796042791">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/8400/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/8400/header.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1746,7 +1764,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card missing" data-name="pac-man championship edition 2" data-tags="arcade,solo" data-players="1" data-search="pacman pac man ce2 labyrinthe arcade solo" data-size="0" data-added="1796027843">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/441380/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/441380/header.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1761,7 +1779,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card missing" data-name="plants vs. zombies" data-tags="stratégie,tower defense,solo" data-players="1" data-search="pvz plantes contre zombies stratégie tower defense solo" data-size="0" data-added="1796246296">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3590/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3590/header.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1776,7 +1794,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card status-upcoming" data-name="rollercoaster tycoon 2: triple thrill pack" data-tags="simulation,gestion,solo" data-players="1" data-search="rct2 rct parc attractions simulation gestion solo" data-size="668867083" data-added="1795021258">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/285330/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/285330/header.jpg">
                     <span class="status-badge-corner sb-upcoming"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 14"/></svg> À venir</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1792,7 +1810,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card missing" data-name="switchball hd" data-tags="réflexion,physique,solo" data-players="1" data-search="switchball bille réflexion physique solo" data-size="0" data-added="1796027844">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1588760/cc51d204aba79e09c865115bfe13c5267a8ce970/header_alt_assets_0.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1588760/cc51d204aba79e09c865115bfe13c5267a8ce970/header_alt_assets_0.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1807,7 +1825,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card missing" data-name="world of goo" data-tags="réflexion,physique,solo" data-players="1" data-search="goo réflexion physique solo" data-size="0" data-added="1796027844">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22000/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22000/header.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1822,7 +1840,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card missing" data-name="zuma deluxe" data-tags="réflexion,arcade,solo" data-players="1" data-search="zuma billes grenouille réflexion arcade solo" data-size="0" data-added="1796027845">
-                <div class="game-banner" style="background-image:url('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3330/header.jpg');">
+                <div class="game-banner" data-bg="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3330/header.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1856,7 +1874,7 @@ body{display:block;}
         <p class="no-result-msg" id="utils-no-result" style="display:none;">Aucun utilitaire ne correspond à votre recherche.</p>
     <div class="games-grid catalogue-grid" id="utils-grid">
                 <div class="game-card missing" data-name=".net framework" data-tags="runtime .net">
-                <div class="game-banner" style="background-image:url('utilitaires/.NET%20Framework/banner.jpg');">
+                <div class="game-banner" data-bg="utilitaires/.NET%20Framework/banner.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1870,7 +1888,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="daemon tools ultra" data-tags="Émulateur de disque virtuel">
-                <div class="game-banner" style="background-image:url('utilitaires/Daemon%20Tools%20ULTRA/banner.jpg');">
+                <div class="game-banner" data-bg="utilitaires/Daemon%20Tools%20ULTRA/banner.jpg">
                     <span class="size-badge">28 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1900,7 +1918,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card missing" data-name="directx end-user runtime" data-tags="runtime directx">
-                <div class="game-banner" style="background-image:url('utilitaires/DirectX%20End-User%20Runtime/banner.jpg');">
+                <div class="game-banner" data-bg="utilitaires/DirectX%20End-User%20Runtime/banner.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1944,7 +1962,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card missing" data-name="mumble client" data-tags="communication vocale">
-                <div class="game-banner" style="background-image:url('utilitaires/Mumble%20Client/banner.jpg');">
+                <div class="game-banner" data-bg="utilitaires/Mumble%20Client/banner.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1958,7 +1976,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card missing" data-name="pilote amd" data-tags="pilote gpu">
-                <div class="game-banner" style="background-image:url('utilitaires/Pilote%20AMD/banner.jpg');">
+                <div class="game-banner" data-bg="utilitaires/Pilote%20AMD/banner.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1972,7 +1990,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card missing" data-name="pilote nvidia" data-tags="pilote gpu">
-                <div class="game-banner" style="background-image:url('utilitaires/Pilote%20NVIDIA/banner.jpg');">
+                <div class="game-banner" data-bg="utilitaires/Pilote%20NVIDIA/banner.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1986,7 +2004,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="smart steam emu" data-tags="Émulateur steam">
-                <div class="game-banner" style="background-image:url('utilitaires/Smart%20Steam%20Emu/banner.jpg');">
+                <div class="game-banner" data-bg="utilitaires/Smart%20Steam%20Emu/banner.jpg">
                     <span class="size-badge">64 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -2029,7 +2047,7 @@ body{display:block;}
                 </div>
             </div>
                         <div class="game-card" data-name="winrar 5.30" data-tags="archiveur">
-                <div class="game-banner" style="background-image:url('utilitaires/Winrar%205.30/banner.jpg');">
+                <div class="game-banner" data-bg="utilitaires/Winrar%205.30/banner.jpg">
                     <span class="size-badge">4 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -2167,12 +2185,11 @@ var pageSub   = document.getElementById('page-subtitle');
 
 function animateCardsIn(viewEl) {
     var items = viewEl.querySelectorAll('.game-card,.tourn-card,.finished-card,.news-item,.rule-item,.poll-opt,.mini-game-card,.history-card');
-    items.forEach(function(el, i) {
-        el.classList.remove('card-in');
-        el.style.animationDelay = Math.min(i * 55, 400) + 'ms';
-        void el.offsetWidth;
-        el.classList.add('card-in');
-    });
+    var i, n = Math.min(items.length, 12);
+    for (i = 0; i < items.length; i++) items[i].classList.remove('card-in');
+    if (!n || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    void viewEl.offsetWidth; // un seul recalcul pour toute la vue
+    for (i = 0; i < n; i++) { items[i].style.animationDelay = (i * 40) + 'ms'; items[i].classList.add('card-in'); }
 }
 
 navLinks.forEach(function(link) {
@@ -2207,15 +2224,15 @@ function initGameCatalog(viewId, id){
     var activeTags=new Set();
     var grid=document.getElementById(id+'-grid');
     function applyFilter(){
-        var q=fold(search?search.value:'').trim();
+        var q=fold(search?search.value:'').trim(),words=q?q.split(/\s+/):[];
         var cards=view.querySelectorAll('.game-card');
         var visible=0;
         cards.forEach(function(card){
-            var hay=fold((card.dataset.name||'')+' '+(card.dataset.search||'')+' '+(card.dataset.tags||''));
-            var nameMatches=!q||q.split(/\s+/).every(function(w){return hay.includes(w);});
-            var cardTags=(card.dataset.tags||'').split(',').map(t=>t.trim().toLowerCase()).filter(Boolean);
+            var hay=card._hay||(card._hay=fold((card.dataset.name||'')+' '+(card.dataset.search||'')+' '+(card.dataset.tags||'')));
+            var nameMatches=!q||words.every(function(w){return hay.includes(w);});
+            var cardTags=card._tags||(card._tags=(card.dataset.tags||'').split(',').map(t=>t.trim().toLowerCase()).filter(Boolean));
             var tagsMatch=activeTags.size===0||[...activeTags].every(function(t){var m=/^(\d+)\+ joueurs$/.exec(t);return m?(parseInt(card.dataset.players)||0)>=+m[1]:cardTags.includes(t.toLowerCase());});
-            card.style.display=(nameMatches&&tagsMatch)?'':'none';
+            var show=nameMatches&&tagsMatch?'':'none';if(card.style.display!==show)card.style.display=show;
             if(nameMatches&&tagsMatch)visible++;
         });
         if(noResult)noResult.style.display=cards.length>0&&visible===0?'block':'none';
@@ -2233,7 +2250,7 @@ function initGameCatalog(viewId, id){
         }
         applyFilter();
     });});
-    if(search)search.addEventListener('input',applyFilter);
+    if(search){var raf=0;search.addEventListener('input',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(applyFilter);});}
 
     var sort=document.getElementById(id+'-sort');
     if(sort)sort.addEventListener('change',function(){
@@ -2289,80 +2306,6 @@ if(uSearch)uSearch.addEventListener('input',applyUtilFilter);
 // ─── Boîte à suggestions de jeux ──────────────────────────────────────────────
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
-function renderSuggItem(s){
-    var voted = s._voted ? ' voted' : '';
-    var dis   = s._voted ? 'disabled' : '';
-    return '<div class="sugg-item" data-sid="'+esc(s.id)+'">'
-        + '<div class="sugg-item-body">'
-        +   '<div class="sugg-item-name">'+esc(s.jeu)+'</div>'
-        +   '<div class="sugg-item-meta">proposé par '+esc(s.pseudo||'Anonyme')+'</div>'
-        + '</div>'
-        + '<button class="sugg-vote-btn'+voted+'" onclick="voteSuggestion(\''+s.id+'\', this)" '+dis+'>'
-        +   '<span class="sugg-count">'+(s.votes||0)+'</span><span>+1</span>'
-        + '</button></div>';
-}
-
-function refreshSuggList(items){
-    var list = document.getElementById('sugg-list');
-    if (!list || !items) return;
-    items.sort(function(a,b){ return (b.votes||0) - (a.votes||0); });
-    if (items.length === 0) {
-        list.innerHTML = '<p class="sugg-empty">Aucune suggestion pour l\'instant — sois le premier !</p>';
-        return;
-    }
-    // Conserver l'état "déjà voté" des items existants côté DOM
-    var votedIds = {};
-    list.querySelectorAll('.sugg-vote-btn.voted').forEach(function(b){
-        var item = b.closest('.sugg-item');
-        if (item) votedIds[item.dataset.sid] = true;
-    });
-    list.innerHTML = items.map(function(s){ s._voted = !!votedIds[s.id]; return renderSuggItem(s); }).join('');
-}
-
-var suggBtn    = document.getElementById('sugg-btn');
-var suggJeu    = document.getElementById('sugg-jeu');
-var suggPseudo = document.getElementById('sugg-pseudo');
-var suggMsg    = document.getElementById('sugg-msg');
-
-if (suggBtn) {
-    function submitSuggestion(){
-        var jeu = suggJeu.value.trim();
-        if (!jeu){ suggMsg.textContent='Indique le nom du jeu.'; suggMsg.className='sugg-msg err'; return; }
-        suggBtn.disabled = true;
-        fetch(window.location.href,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
-            body:'action=suggest_game&jeu='+encodeURIComponent(jeu)+'&pseudo='+encodeURIComponent(suggPseudo.value.trim())})
-        .then(r=>r.json()).then(function(d){
-            suggMsg.textContent = d.msg;
-            suggMsg.className   = 'sugg-msg ' + (d.ok ? 'ok' : 'err');
-            if (d.ok) {
-                suggJeu.value=''; suggPseudo.value='';
-                refreshSuggList(d.items);
-                showToast(d.msg, 'ok');
-            } else {
-                suggBtn.disabled = false;
-            }
-        }).catch(function(){ suggMsg.textContent='Erreur réseau.'; suggMsg.className='sugg-msg err'; suggBtn.disabled=false; });
-    }
-    suggBtn.addEventListener('click', submitSuggestion);
-    suggJeu.addEventListener('keydown', function(e){ if(e.key==='Enter') submitSuggestion(); });
-}
-
-function voteSuggestion(sid, btn){
-    if (btn.classList.contains('voted')) return;
-    btn.disabled = true;
-    fetch(window.location.href,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
-        body:'action=vote_suggestion&sid='+encodeURIComponent(sid)})
-    .then(r=>r.json()).then(function(d){
-        if (d.ok) {
-            var curItem = document.querySelector('.sugg-item[data-sid="'+sid+'"] .sugg-vote-btn');
-            if (curItem) curItem.classList.add('voted'); // marquer AVANT le refresh pour préserver l'état
-            refreshSuggList(d.items);
-        } else {
-            showToast(d.msg, 'warn');
-            btn.disabled = false;
-        }
-    }).catch(function(){ showToast('Erreur réseau.', 'err'); btn.disabled=false; });
-}
 
 // Inscriptions tournoi (plusieurs formulaires possibles)
 document.querySelectorAll('[id^="frm-"]').forEach(function(wrap){
@@ -2486,6 +2429,14 @@ function applyPollResults(votes, total) {
 (function(){
     var cvs = document.getElementById('bg-canvas');
     if (!cvs) return;
+    var conn = navigator.connection || {};
+    if (matchMedia('(prefers-reduced-motion: reduce), (max-width: 760px), (hover: none)').matches || conn.saveData || (navigator.hardwareConcurrency || 8) <= 2) { cvs.remove(); return; }
+    var scrolling = false, st = 0;
+    window.addEventListener('scroll', function(){
+        if (!scrolling) { scrolling = true; document.documentElement.classList.add('is-scrolling'); }
+        clearTimeout(st);
+        st = setTimeout(function(){ scrolling = false; document.documentElement.classList.remove('is-scrolling'); }, 180);
+    }, { passive: true });
     var ctx = cvs.getContext('2d');
     var W = 0, H = 0;
 
@@ -2493,7 +2444,8 @@ function applyPollResults(votes, total) {
         W = cvs.width = window.innerWidth;
         H = cvs.height = window.innerHeight;
     }
-    window.addEventListener('resize', resize);
+    var rt = 0;
+    window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(resize, 150); });
     resize();
 
     // Palette : cyan dominant, violet, magenta, + touche ambre (soleil synthwave)
@@ -2518,11 +2470,11 @@ function applyPollResults(votes, total) {
     }
 
     var LINK = 110, LINK2 = LINK*LINK;
-    var tick = 0, lastTime = 0, INTERVAL = 1000/30; // 30fps
+    var tick = 0, lastTime = 0, INTERVAL = 1000/24; // 24 i/s, largement suffisant pour des particules lentes
 
     function frame(now){
         requestAnimationFrame(frame);
-        if (document.hidden) return;
+        if (document.hidden || scrolling) return;
         if (now - lastTime < INTERVAL) return;
         lastTime = now;
         tick++;
@@ -2578,6 +2530,14 @@ function copyIP(btn) {
 }
 
 // ─── Compte à rebours ────────────────────────────────────────────────────────
+</script>
+<script id="perf-lazy">
+(function(){
+  function show(el){ var u=el.getAttribute('data-bg'); if(!u) return; el.style.backgroundImage="url('"+u+"')"; el.removeAttribute('data-bg'); }
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ io.unobserve(e.target); show(e.target); } }); }, { rootMargin: '400px 0px' }) : null;
+  window.alLazy = function(scope){ [].forEach.call((scope||document).querySelectorAll('.game-banner[data-bg]'), function(el){ io ? io.observe(el) : show(el); }); };
+  window.alLazy();
+})();
 </script>
 <script src="vote.js"></script>
 <script src="mobile-nav.js"></script>
