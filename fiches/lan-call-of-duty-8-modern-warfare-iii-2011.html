@@ -61,6 +61,19 @@
  .lb-prev,.lb-next{top:auto;bottom:14px}.lb-prev{left:calc(50% - 60px)}.lb-next{right:calc(50% - 60px)}
 }
 </style>
+<style id="polish-v2">
+.rich-text p,.guide p,.panel>p,.rich-text li,.guide li{line-height:1.7}
+.panel strong{color:#fff;font-weight:700}
+.panel p strong,.panel li strong{color:#eaf6ff}
+.panel code{font:600 .86em/1.4 ui-monospace,Consolas,monospace;background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.18);color:#bff7ff;padding:1px 6px;border-radius:5px;overflow-wrap:anywhere;white-space:normal}
+.panel kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .78em/1.5 ui-monospace,Consolas,monospace;color:#fff;background:linear-gradient(#2b3150,#1a1e33);border:1px solid rgba(255,255,255,.22);border-bottom-width:3px;border-radius:6px;padding:0 6px;margin:0 1px;vertical-align:1px}
+.guide h3,.rich-text h3,.panel>h3{margin-top:1.4em}
+.panel h3:first-of-type{margin-top:.4em}
+.hero .tags{gap:6px}.hero .tag.t-mode{border-color:rgba(57,255,136,.35);color:#9dffc5}.hero .tag.t-players{border-color:rgba(255,182,39,.4);color:#ffd88a}
+@media (min-width:1001px){.layout>.stack:last-child{position:sticky;top:84px;align-self:start}}
+@media (max-width:1000px){.layout>.stack:last-child{position:static}}
+.game-nav strong{overflow-wrap:anywhere}
+</style>
 <link rel="stylesheet" href="../mobile-nav.css">
 </head>
 <body>
@@ -81,7 +94,7 @@
             <p class="eyebrow">Catalogue LAN / 2011</p>
             <h1 id="game-title">Call of Duty: Modern Warfare 3</h1>
             <p class="lead">Jeu de tir à la première personne qui conclut la trilogie Modern Warfare originale, avec campagne, multijoueur et Opérations spéciales. Les Opérations spéciales et la Survie complètent les affrontements compétitifs avec des objectifs qui se jouent en coopération.</p>
-            <div class="tags"><span class="tag">FPS</span><span class="tag">18 joueurs</span></div>            <div class="fact-row"><div><strong>—</strong>Taille du jeu</div><div><strong>0</strong>Contenu supplémentaire</div><div><strong>PEGI 18</strong>Classification</div></div>
+            <div class="tags"><span class="tag">FPS</span><span class="tag t-mode">Versus</span><span class="tag t-players">18 joueurs</span></div>            <div class="fact-row"><div><strong>—</strong>Taille du jeu</div><div><strong>0</strong>Contenu supplémentaire</div><div><strong>PEGI 18</strong>Classification</div></div>
             <span class="download disabled"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Téléchargement indisponible</span>            <p class="notice">Ce jeu sera bientôt disponible.</p>                    </div>
     </section>
     <nav class="quicklinks" aria-label="Sections de la fiche"><a href="#apropos">À propos</a><a href="#premiers-pas">Premiers pas</a><a href="#captures">Captures</a><a href="#installation">Installation</a><a href="#configuration">Configuration</a><a href="#contenus">Contenus</a><a href="#jouer">Jouer à plusieurs</a></nav>
@@ -97,7 +110,7 @@
             <section class="panel" id="contenus"><h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M3 9v7l9 5 9-5V9"/><line x1="12" y1="14" x2="12" y2="21"/></svg> Contenus additionnels</h2><div class="empty"><p>Aucun contenu additionnel pour le moment.</p></div></section>
                     </div>
     </div>
-    <nav class="game-nav" aria-label="Autres jeux"><a class="prev" href="lan-call-of-duty-7-black-ops-2010.html"><small>← Jeu précédent</small><strong>Call of Duty 7 - Black Ops</strong></a><a class="next" href="lan-chivalry-medieval-warfare-2012.html"><small>Jeu suivant →</small><strong>Chivalry Medieval Warfare</strong></a></nav>
+    <nav class="game-nav" aria-label="Autres jeux"><a class="prev" href="lan-call-of-duty-7-black-ops-2010.html"><small>← Jeu précédent</small><strong>Call of Duty: Black Ops</strong></a><a class="next" href="lan-chivalry-medieval-warfare-2012.html"><small>Jeu suivant →</small><strong>Chivalry: Medieval Warfare</strong></a></nav>
     <p class="footer"><a href="../index.html#view-games">← Retour aux Jeux LAN</a> · Annoeu&#039;LAN</p>
 </main>
 <script id="polish-js">
@@ -132,7 +145,7 @@
   addEventListener('scroll',function(){t.classList.toggle('show',scrollY>700);},{passive:true});
 })();
 </script>
-<!-- polish:v1 -->
+<!-- polish:v1 --><!-- polish:v2 -->
 <script src="../mobile-nav.js"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@
     var dl = card.querySelector('.btn-download');
     return {
       id: id, name: h2 ? h2.textContent.trim() : id, href: href, img: img ? img[1] : '',
-      meta: meta ? meta.textContent.trim() : '', max: maxPlayers(tags),
+      meta: meta ? meta.textContent.trim() : '', max: parseInt(card.dataset.players, 10) || maxPlayers(tags),
       available: !(dl && dl.classList.contains('disabled'))
     };
   }).filter(function (g) { return g.id; });

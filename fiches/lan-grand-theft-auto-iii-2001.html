@@ -61,6 +61,19 @@
  .lb-prev,.lb-next{top:auto;bottom:14px}.lb-prev{left:calc(50% - 60px)}.lb-next{right:calc(50% - 60px)}
 }
 </style>
+<style id="polish-v2">
+.rich-text p,.guide p,.panel>p,.rich-text li,.guide li{line-height:1.7}
+.panel strong{color:#fff;font-weight:700}
+.panel p strong,.panel li strong{color:#eaf6ff}
+.panel code{font:600 .86em/1.4 ui-monospace,Consolas,monospace;background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.18);color:#bff7ff;padding:1px 6px;border-radius:5px;overflow-wrap:anywhere;white-space:normal}
+.panel kbd{display:inline-block;min-width:1.7em;text-align:center;font:700 .78em/1.5 ui-monospace,Consolas,monospace;color:#fff;background:linear-gradient(#2b3150,#1a1e33);border:1px solid rgba(255,255,255,.22);border-bottom-width:3px;border-radius:6px;padding:0 6px;margin:0 1px;vertical-align:1px}
+.guide h3,.rich-text h3,.panel>h3{margin-top:1.4em}
+.panel h3:first-of-type{margin-top:.4em}
+.hero .tags{gap:6px}.hero .tag.t-mode{border-color:rgba(57,255,136,.35);color:#9dffc5}.hero .tag.t-players{border-color:rgba(255,182,39,.4);color:#ffd88a}
+@media (min-width:1001px){.layout>.stack:last-child{position:sticky;top:84px;align-self:start}}
+@media (max-width:1000px){.layout>.stack:last-child{position:static}}
+.game-nav strong{overflow-wrap:anywhere}
+</style>
 <link rel="stylesheet" href="../mobile-nav.css">
 </head>
 <body>
@@ -81,8 +94,8 @@
             <p class="eyebrow">Catalogue LAN / 2001</p>
             <h1 id="game-title">Grand Theft Auto III</h1>
             <p class="lead">Jeu d&#039;action-aventure en monde ouvert qui a lancé la 3D pour la série, suivant un braqueur trahi cherchant à se venger à Liberty City. Liberty City devient un terrain d&#039;action ouvert où conduite, missions et détours libres peuvent se mêler dans une même session.</p>
-            <div class="tags"><span class="tag">Action-Aventure</span><span class="tag">1 joueur</span></div>            <div class="fact-row"><div><strong>1.8 Go</strong>Taille du jeu</div><div><strong>0</strong>Contenu supplémentaire</div><div><strong>PEGI 18</strong>Classification</div></div>
-            <a class="download" href="#" class="lan-only" title="Disponible uniquement sur le serveur LAN" onclick="alert('Téléchargement disponible uniquement sur le réseau local de la LAN.');return false;"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 19h14"/></svg> Télécharger le jeu</a>
+            <div class="tags"><span class="tag">Action-Aventure</span><span class="tag">Monde ouvert</span><span class="tag t-mode">Solo</span></div>            <div class="fact-row"><div><strong>1.8 Go</strong>Taille du jeu</div><div><strong>0</strong>Contenu supplémentaire</div><div><strong>PEGI 18</strong>Classification</div></div>
+            <a class="download lan-only" href="#" title="Disponible uniquement sur le serveur LAN" onclick="alert('Téléchargement disponible uniquement sur le réseau local de la LAN.');return false;"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 19h14"/></svg> Télécharger le jeu</a>
                                             </div>
     </section>
     <nav class="quicklinks" aria-label="Sections de la fiche"><a href="#apropos">À propos</a><a href="#premiers-pas">Premiers pas</a><a href="#captures">Captures</a><a href="#installation">Installation</a><a href="#configuration">Configuration</a><a href="#contenus">Contenus</a><a href="#jouer">Jouer à plusieurs</a></nav>
@@ -98,7 +111,7 @@
             <section class="panel" id="contenus"><h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M3 9v7l9 5 9-5V9"/><line x1="12" y1="14" x2="12" y2="21"/></svg> Contenus additionnels</h2><div class="empty"><p>Aucun contenu additionnel pour le moment.</p></div></section>
                     </div>
     </div>
-    <nav class="game-nav" aria-label="Autres jeux"><a class="prev" href="lan-garry-s-mod.html"><small>← Jeu précédent</small><strong>Garry&#x27;s Mod</strong></a><a class="next" href="lan-grand-theft-auto-iv-2008.html"><small>Jeu suivant →</small><strong>Grand Theft Auto IV</strong></a></nav>
+    <nav class="game-nav" aria-label="Autres jeux"><a class="prev" href="lan-garry-s-mod.html"><small>← Jeu précédent</small><strong>Garry&#039;s Mod</strong></a><a class="next" href="lan-grand-theft-auto-iv-2008.html"><small>Jeu suivant →</small><strong>Grand Theft Auto IV</strong></a></nav>
     <p class="footer"><a href="../index.html#view-games">← Retour aux Jeux LAN</a> · Annoeu&#039;LAN</p>
 </main>
 <script id="polish-js">
@@ -133,7 +146,7 @@
   addEventListener('scroll',function(){t.classList.toggle('show',scrollY>700);},{passive:true});
 })();
 </script>
-<!-- polish:v1 -->
+<!-- polish:v1 --><!-- polish:v2 -->
 <script src="../mobile-nav.js"></script>
 </body>
 </html>
