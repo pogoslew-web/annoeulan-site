@@ -50,4 +50,6 @@ Toutes les images des jeux (bannières, jaquettes, captures) sont hébergées da
 
 - Sur le réseau de la LAN, un bouton **Chat** apparaît en bas à droite de l'accueil et des fiches. Chacun choisit son pseudo (le même que pour le vote) et discute avec les autres joueurs. On peut mentionner quelqu'un avec `@pseudo`.
 - Le chat est géré par `chat.php` : messages dans `data/chat.json.php` (200 derniers), anti-flood, pseudos « Organisation » / « admin » réservés. Il n'apparaît pas sur le site en ligne.
+- Emojis : bouton 😊 à gauche du champ (avec les derniers utilisés), raccourcis `:)` `:D` `;)` `:P` `<3`… convertis automatiquement ; un message composé seulement d'emojis s'affiche en grand.
+- Son de notification (généré par le navigateur, aucun fichier) pour les nouveaux messages quand le chat est fermé ou l'onglet en arrière-plan, son distinct quand on est mentionné avec `@pseudo`. Bouton cloche dans l'en-tête du chat pour le couper ; le titre de l'onglet affiche le nombre de messages non lus.
 - Panneau d'administration, onglet **Chat** : ouvrir ou fermer le chat, écrire en tant qu'organisation, supprimer un message, bloquer un appareil, tout effacer.

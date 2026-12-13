@@ -66,6 +66,27 @@ html.ch-is-open .ch-fab{opacity:0;pointer-events:none}
 .ch-err:empty{display:none}
 .ch-note{margin:0;text-align:center;color:#ffb627;font-weight:600}
 
+
+/* emojis et son */
+.ch-tools{display:flex;gap:6px;flex:none}
+.ch-sound{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid rgba(0,240,255,.35);background:rgba(0,240,255,.08);color:#00f0ff;cursor:pointer;display:grid;place-items:center}
+.ch-sound svg{width:18px;height:18px}
+.ch-sound.off{border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#7d7298}
+.ch-sound:hover{filter:brightness(1.2)}
+.ch-foot{position:relative}
+.ch-emo-btn{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#c9bfe3;cursor:pointer;display:grid;place-items:center}
+.ch-emo-btn svg{width:22px;height:22px}
+.ch-emo-btn:hover,.ch-emo-btn.on{color:#ffb627;border-color:rgba(255,182,39,.5);background:rgba(255,182,39,.1)}
+.ch-emo{position:absolute;left:10px;right:10px;bottom:calc(100% - 6px);max-height:min(290px,50vh);overflow-y:auto;overscroll-behavior:contain;padding:6px 10px 10px;border-radius:14px;
+  border:1px solid rgba(255,255,255,.12);background:#150c30;box-shadow:0 -10px 30px rgba(0,0,0,.55);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent;z-index:2}
+.ch-emo[hidden]{display:none}
+.ch-emo-cat{text-align:left;position:sticky;top:-6px;margin:0 -10px;padding:8px 12px 5px;background:#150c30;color:#9b8fb8;font:700 11px 'Segoe UI',Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.ch-emo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:2px}
+.ch-emo-grid button{height:38px;border:0;border-radius:9px;background:none;font-size:23px;line-height:1;cursor:pointer;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
+.ch-emo-grid button:hover,.ch-emo-grid button:focus-visible{background:rgba(255,255,255,.1);transform:scale(1.12)}
+.ch-msg p.big{padding:0 2px;background:none!important;border:0!important;box-shadow:none!important;font-size:38px;line-height:1.15}
+.ch-msg p{font-family:'Segoe UI',Arial,'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
+
 /* le reste des éléments flottants s'écarte du bouton */
 html.has-chat #toast-container{bottom:90px}
 html.has-chat .to-top{bottom:88px}

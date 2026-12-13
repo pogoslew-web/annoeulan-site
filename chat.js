@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var API = new URL('chat.php', document.currentScript.src).href;
-  var NAME_KEY = 'annoeulan-vote:name', CID_KEY = 'annoeulan-vote:cid', SEEN_KEY = 'annoeulan-chat:seen';
+  var NAME_KEY = 'annoeulan-vote:name', CID_KEY = 'annoeulan-vote:cid', SEEN_KEY = 'annoeulan-chat:seen', SOUND_KEY = 'annoeulan-chat:sound', RECENT_KEY = 'annoeulan-chat:emojis';
   var ls = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -20,8 +20,48 @@
     chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 20 4l-5 16-3-7z"/><path d="m12 13 8-9"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    smile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="3"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
+    bellOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 9.3-5"/><path d="M18 11v5l1.5 2H8"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M4 4l16 16"/></svg>',
     edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'
   };
+
+  /* ---------- emojis ---------- */
+  var EMOJI = [
+    ['Smileys', '😀 😄 😆 😂 🤣 😅 😊 😉 😍 🥰 😘 😎 🤩 🥳 😏 🤔 🤨 😐 🙄 😴 😮 😱 🥺 😢 😭 😤 😡 🤬 🤯 😈 💀 🤡 👻 🤖 👽 🙈'],
+    ['Réactions', '👍 👎 👌 ✌️ 🤞 🤝 👏 🙌 🙏 💪 👀 🫡 ❤️ 🔥 💯 ✨ ⭐ 💥 ⚡ 🎉 🎊 🏆 🥇 👑 ✅ ❌ ⚠️ ❓ ❗ 💤'],
+    ['Jeu', '🎮 🕹️ 🖥️ 💻 ⌨️ 🖱️ 🎧 🎯 🔫 💣 🗡️ ⚔️ 🛡️ 🏹 🧨 🚀 🏎️ 🚗 ⚽ 🏀 🎲 ♟️ 🧩 🐔 🐐 🦆 💾 📡 🔌 🐛'],
+    ['Pause', '🍕 🍔 🍟 🌭 🥪 🌮 🍿 🍩 🍪 🍫 🍬 ☕ 🥤 🧃 🍺 🍻 💧 🛌 🚽 ⏰ ⏳ 🔜 👋 🌙']
+  ].map(function (c) { return [c[0], c[1].split(' ')]; });
+  var SHORT = { ':)': '🙂', ':-)': '🙂', ':D': '😄', ':-D': '😄', 'xD': '😆', 'XD': '😆', ';)': '😉', ';-)': '😉', ':P': '😛', ':p': '😛', ':(': '🙁', ':-(': '🙁', ":'(": '😢', ':o': '😮', ':O': '😮', '<3': '❤️', ':|': '😐', 'B)': '😎', '^^': '😊' };
+  // « :) » → 🙂 seulement pour un symbole isolé (pas dans un lien ni un mot)
+  var shortcuts = function (t) { return t.split(/(\s+)/).map(function (w) { return SHORT.hasOwnProperty(w) ? SHORT[w] : w; }).join(''); };
+  var onlyEmoji = (function () { try { var r = new RegExp('^(?:\\p{Extended_Pictographic}|\\p{Emoji_Modifier}|\\u200d|\\ufe0f|\\s)+$', 'u'); return function (t) { return r.test(t) && Array.from(t.replace(/\s|\u200d|\ufe0f/g, '')).length <= 6; }; } catch (e) { return function () { return false; }; } })();
+  var recent = function () { var r = ls.get(RECENT_KEY, []); return Array.isArray(r) ? r.slice(0, 16) : []; };
+  function pushRecent(e) { var r = recent().filter(function (x) { return x !== e; }); r.unshift(e); ls.set(RECENT_KEY, r.slice(0, 16)); }
+
+  /* ---------- son de notification (Web Audio : aucun fichier, fonctionne sans Internet) ---------- */
+  var AC = window.AudioContext || window.webkitAudioContext, actx = null, lastDing = 0;
+  var soundOn = function () { return ls.get(SOUND_KEY, true) !== false; };
+  function unlock() { if (!AC) return; try { if (!actx) actx = new AC(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, unlock, { passive: true, capture: true }); });
+  function ding(kind) {
+    if (!soundOn() || !actx || actx.state !== 'running') return;
+    var now = Date.now();
+    if (now - lastDing < 1200) return;
+    lastDing = now;
+    var notes = kind === 'mention' ? [784, 988, 1319] : kind === 'org' ? [659, 880] : kind === 'test' ? [988, 1319] : [880, 1175];
+    var t0 = actx.currentTime + 0.01, master = actx.createGain();
+    master.gain.value = kind === 'mention' ? 0.22 : 0.15;
+    master.connect(actx.destination);
+    notes.forEach(function (f, i) {
+      var o = actx.createOscillator(), g = actx.createGain(), t = t0 + i * 0.09;
+      o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.3);
+    });
+    if (kind === 'mention' && navigator.vibrate) try { navigator.vibrate([60, 40, 60]); } catch (e) {}
+  }
 
   /* ---------- interface ---------- */
   var fab = document.createElement('button');
@@ -33,14 +73,24 @@
   panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Chat de la LAN');
   panel.innerHTML =
     '<header class="ch-head"><div class="ch-title">' + ICON.chat + '<div><strong>Chat de la LAN</strong><small class="ch-online"></small></div></div>' +
-    '<button type="button" class="ch-x" aria-label="Fermer le chat">' + ICON.close + '</button></header>' +
+    '<div class="ch-tools"><button type="button" class="ch-sound"></button><button type="button" class="ch-x" aria-label="Fermer le chat">' + ICON.close + '</button></div></header>' +
     '<div class="ch-list" aria-live="polite" aria-relevant="additions"></div>' +
     '<button type="button" class="ch-jump" hidden>Nouveaux messages ↓</button>' +
     '<footer class="ch-foot"></footer>';
   document.body.appendChild(panel);
   document.body.appendChild(fab);
   var list = panel.querySelector('.ch-list'), foot = panel.querySelector('.ch-foot'), jump = panel.querySelector('.ch-jump'),
-    onlineEl = panel.querySelector('.ch-online'), badge = fab.querySelector('.ch-badge');
+    onlineEl = panel.querySelector('.ch-online'), badge = fab.querySelector('.ch-badge'), soundBtn = panel.querySelector('.ch-sound');
+  function syncSound() {
+    var on = soundOn();
+    soundBtn.innerHTML = on ? ICON.bell : ICON.bellOff;
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.setAttribute('aria-label', on ? 'Son des notifications activé (cliquer pour couper)' : 'Son des notifications coupé (cliquer pour activer)');
+    soundBtn.title = on ? 'Son activé' : 'Son coupé';
+    soundBtn.classList.toggle('off', !on);
+  }
+  syncSound();
+  soundBtn.addEventListener('click', function () { ls.set(SOUND_KEY, !soundOn()); syncSound(); unlock(); lastDing = 0; ding('test'); });
 
   function footer(editName) {
     var n = name();
@@ -52,10 +102,33 @@
       var i = foot.querySelector('input'); if (S.open) i.focus(); return;
     }
     foot.innerHTML = '<div class="ch-me">Tu écris en tant que <b style="--h:' + hue(n) + '">' + esc(n) + '</b> <button type="button" class="ch-rename">' + ICON.edit + 'Changer</button></div>' +
-      '<form class="ch-send"><input name="t" maxlength="300" autocomplete="off" placeholder="Écris un message…" aria-label="Message"><button class="ch-btn" aria-label="Envoyer">' + ICON.send + '</button></form><p class="ch-err" role="alert"></p>';
+      '<div class="ch-emo" hidden role="dialog" aria-label="Emojis"></div>' +
+      '<form class="ch-send"><button type="button" class="ch-emo-btn" aria-label="Insérer un emoji" aria-expanded="false">' + ICON.smile + '</button><input name="t" maxlength="300" autocomplete="off" placeholder="Écris un message…" aria-label="Message"><button class="ch-btn" aria-label="Envoyer">' + ICON.send + '</button></form><p class="ch-err" role="alert"></p>';
     if (S.open && matchMedia('(hover: hover)').matches) foot.querySelector('input').focus();
   }
   function err(t) { var e = foot.querySelector('.ch-err'); if (e) e.textContent = t || ''; }
+  function picker(open) {
+    var box = foot.querySelector('.ch-emo'), btn = foot.querySelector('.ch-emo-btn');
+    if (!box) return;
+    if (open === undefined) open = box.hidden;
+    if (open) {
+      var r = recent(), cats = (r.length ? [['Récents', r]] : []).concat(EMOJI);
+      box.innerHTML = cats.map(function (c) {
+        return '<p class="ch-emo-cat">' + c[0] + '</p><div class="ch-emo-grid">' + c[1].map(function (e) { return '<button type="button" data-emo="' + e + '" aria-label="' + e + '">' + e + '</button>'; }).join('') + '</div>';
+      }).join('');
+    }
+    box.hidden = !open; btn.setAttribute('aria-expanded', String(open)); btn.classList.toggle('on', open);
+  }
+  function insert(e) {
+    var i = foot.querySelector('.ch-send input');
+    if (!i) return;
+    var a = i.selectionStart == null ? i.value.length : i.selectionStart, b = i.selectionEnd == null ? a : i.selectionEnd;
+    if (i.value.length - (b - a) + e.length > 300) return;
+    i.value = i.value.slice(0, a) + e + i.value.slice(b);
+    i.setSelectionRange(a + e.length, a + e.length);
+    if (matchMedia('(hover: hover)').matches) i.focus();
+    pushRecent(e);
+  }
 
   function linkify(t) {
     var me = fold(name());
@@ -74,7 +147,7 @@
       var cls = 'ch-msg' + (mine ? ' mine' : '') + (m.org ? ' org' : '') + (grouped ? ' cont' : '') + (me && !mine && fold(m.text).indexOf('@' + me) >= 0 ? ' ping' : '');
       html += '<div class="' + cls + '" style="--h:' + hue(m.name) + '">' +
         (grouped ? '' : '<div class="ch-meta"><b>' + esc(m.name) + '</b>' + (m.org ? '<span class="ch-tag">Orga</span>' : '') + '<time>' + hhmm(m.at) + '</time></div>') +
-        '<p>' + linkify(m.text) + '</p></div>';
+        '<p' + (onlyEmoji(m.text) ? ' class="big"' : '') + '>' + linkify(m.text) + '</p></div>';
       prev = m;
     });
     list.innerHTML = html;
@@ -84,6 +157,8 @@
     var me = fold(name());
     var n = S.msgs.filter(function (m) { return m.id > S.seen && !(me && !m.org && fold(m.name) === me); }).length;
     badge.hidden = !n || S.open; badge.textContent = n > 9 ? '9+' : n;
+    var t = document.title.replace(/^\(\d+\+?\) /, '');
+    document.title = n && (!S.open || document.hidden) ? '(' + (n > 9 ? '9+' : n) + ') ' + t : t;
     fab.classList.toggle('has-new', !!n && !S.open);
     fab.setAttribute('aria-label', 'Ouvrir le chat' + (n && !S.open ? ' (' + n + ' nouveau' + (n > 1 ? 'x' : '') + ' message' + (n > 1 ? 's' : '') + ')' : ''));
   }
@@ -100,6 +175,14 @@
       S.msgs.forEach(function (m) { have[m.id] = 1; });
       var added = (d.messages || []).filter(function (m) { return !have[m.id]; });
       if (added.length) { S.msgs = S.msgs.concat(added).slice(-200); changed = true; }
+      if (S.up && added.length) {
+        var me = fold(name());
+        var others = added.filter(function (m) { return m.org || !me || fold(m.name) !== me; });
+        var mention = me && others.some(function (m) { return fold(m.text).indexOf('@' + me) >= 0; });
+        var away = !S.open || document.hidden || !nearBottom();
+        if (mention) ding('mention');
+        else if (others.length && away) ding(others.some(function (m) { return m.org; }) ? 'org' : 'msg');
+      }
     }
     // l'organisation a supprimé des messages : on recharge tout au prochain passage
     if (S.rev !== null && d.rev !== S.rev && !full) S.needFull = true;
@@ -132,7 +215,7 @@
       S.timer = setTimeout(poll, S.needFull ? 50 : wait);
     });
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && S.up) poll(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && S.up) { poll(); unread(); } });
 
   /* ---------- actions ---------- */
   function setOpen(o) {
@@ -144,10 +227,20 @@
   }
   fab.addEventListener('click', function () { setOpen(!S.open); });
   panel.querySelector('.ch-x').addEventListener('click', function () { setOpen(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.open) setOpen(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !S.open) return;
+    var box = foot.querySelector('.ch-emo');
+    if (box && !box.hidden) { picker(false); var i = foot.querySelector('.ch-send input'); if (i) i.focus(); } else setOpen(false);
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.ch-emo, .ch-emo-btn')) picker(false); });
   jump.addEventListener('click', function () { list.scrollTop = list.scrollHeight; jump.hidden = true; });
   list.addEventListener('scroll', function () { if (nearBottom()) jump.hidden = true; }, { passive: true });
-  foot.addEventListener('click', function (e) { if (e.target.closest('.ch-rename')) footer(true); });
+  foot.addEventListener('click', function (e) {
+    if (e.target.closest('.ch-rename')) footer(true);
+    if (e.target.closest('.ch-emo-btn')) picker();
+    var em = e.target.closest('[data-emo]');
+    if (em) insert(em.dataset.emo);
+  });
   foot.addEventListener('submit', function (e) {
     e.preventDefault();
     var f = e.target;
@@ -157,8 +250,9 @@
       if (/^(organisation|orga|admin|administrateur|annoeu'?lan)$/i.test(n)) return err('Ce pseudo est réservé à l’organisation.');
       ls.set(NAME_KEY, n); footer(); render(true); poll(); return;
     }
-    var t = f.t.value.trim();
+    var t = shortcuts(f.t.value.trim()).slice(0, 300);
     if (!t || S.busy) return;
+    picker(false);
     S.busy = true; f.querySelector('.ch-btn').disabled = true;
     var b = new URLSearchParams({ action: 'send', cid: cid, name: name(), text: t, since: S.last });
     req(b).then(function (d) {
