@@ -7,6 +7,9 @@
     get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
+  // Site en ligne (GitHub Pages, pas de serveur) : chat en mode démo, local à l'appareil, avec un robot qui répond.
+  var DEMO = /(^|\.)github\.io$/.test(location.hostname) || /[?&]chat=demo\b/.test(location.search), DEMO_KEY = 'annoeulan-chat:demo', BOT = 'Annoeu’Bot';
+  if (DEMO) SEEN_KEY += '-demo';
   var cid = ls.get(CID_KEY, null);
   if (!cid) { cid = 'c' + Math.random().toString(36).slice(2) + Date.now().toString(36); ls.set(CID_KEY, cid); }
   var name = function () { return String(ls.get(NAME_KEY, '') || ''); };
@@ -101,7 +104,8 @@
         '<button class="ch-btn">OK</button></div><p class="ch-err" role="alert"></p></form>';
       var i = foot.querySelector('input'); if (S.open) i.focus(); return;
     }
-    foot.innerHTML = '<div class="ch-me">Tu écris en tant que <b style="--h:' + hue(n) + '">' + esc(n) + '</b> <button type="button" class="ch-rename">' + ICON.edit + 'Changer</button></div>' +
+    foot.innerHTML = (DEMO ? '<p class="ch-demo"><b>Démo</b> ' + BOT + ' te répond, messages gardés sur cet appareil. En LAN : chat en direct. <button type="button" class="ch-demo-reset">Vider</button></p>' : '') +
+      '<div class="ch-me">Tu écris en tant que <b style="--h:' + hue(n) + '">' + esc(n) + '</b> <button type="button" class="ch-rename">' + ICON.edit + 'Changer</button></div>' +
       '<div class="ch-emo" hidden role="dialog" aria-label="Emojis"></div>' +
       '<form class="ch-send"><button type="button" class="ch-emo-btn" aria-label="Insérer un emoji" aria-expanded="false">' + ICON.smile + '</button><input name="t" maxlength="300" autocomplete="off" placeholder="Écris un message…" aria-label="Message"><button class="ch-btn" aria-label="Envoyer">' + ICON.send + '</button></form><p class="ch-err" role="alert"></p>';
     if (S.open && matchMedia('(hover: hover)').matches) foot.querySelector('input').focus();
@@ -205,6 +209,7 @@
   // pendant la LAN : toutes les 2 s chat ouvert, 6 s fermé, 30 s onglet en arrière-plan ; sans serveur : on réessaie de temps en temps
   function poll() {
     clearTimeout(S.timer);
+    if (DEMO) { if (!S.up) demo.init(); return; }
     if (location.protocol === 'file:') return;
     req().then(function (r) { S.fails = 0; apply(r.d, false, r.full); }).catch(function () {
       S.fails++;
@@ -237,6 +242,7 @@
   list.addEventListener('scroll', function () { if (nearBottom()) jump.hidden = true; }, { passive: true });
   foot.addEventListener('click', function (e) {
     if (e.target.closest('.ch-rename')) footer(true);
+    if (e.target.closest('.ch-demo-reset')) demo.reset();
     if (e.target.closest('.ch-emo-btn')) picker();
     var em = e.target.closest('[data-emo]');
     if (em) insert(em.dataset.emo);
@@ -253,6 +259,7 @@
     var t = shortcuts(f.t.value.trim()).slice(0, 300);
     if (!t || S.busy) return;
     picker(false);
+    if (DEMO) { f.t.value = ''; err(''); demo.send(t); return; }
     S.busy = true; f.querySelector('.ch-btn').disabled = true;
     var b = new URLSearchParams({ action: 'send', cid: cid, name: name(), text: t, since: S.last });
     req(b).then(function (d) {
@@ -263,6 +270,40 @@
       var i = foot.querySelector('.ch-send input'); if (i) i.focus();
     });
   });
+
+  /* ---------- mode démo (site en ligne) ---------- */
+  var demo = {
+    data: null, n: 0,
+    save: function () { ls.set(DEMO_KEY, { seq: this.data.seq, msgs: this.data.msgs.slice(-100) }); },
+    online: function () { return [BOT].concat(name() ? [name()] : []); },
+    seed: function () {
+      var now = Math.floor(Date.now() / 1000);
+      this.data = { seq: 2, msgs: [
+        { id: 1, name: 'Organisation', org: true, at: now, text: 'Bienvenue sur le chat de la LAN ! 🎮 Ici c’est une démo : pendant la LAN, tous les joueurs connectés au réseau se parlent en direct.' },
+        { id: 2, name: BOT, at: now, text: 'Salut 👋 Écris-moi un message, je te réponds. Ferme le chat juste après pour entendre la notification 🔔 (pense à monter le son).' }
+      ] };
+      this.save();
+    },
+    init: function () {
+      var d = ls.get(DEMO_KEY, null);
+      if (d && Array.isArray(d.msgs) && d.msgs.length) this.data = d; else this.seed();
+      apply({ api: 'annoeulan-chat', on: true, rev: 0, last: this.data.seq, messages: this.data.msgs, online: this.online() }, false, true);
+    },
+    push: function (m, stick) {
+      m.id = ++this.data.seq; m.at = Math.floor(Date.now() / 1000);
+      this.data.msgs.push(m); this.save();
+      apply({ api: 'annoeulan-chat', on: true, rev: 0, last: this.data.seq, messages: [m], online: this.online() }, stick, false);
+    },
+    send: function (t) {
+      var self = this;
+      this.push({ name: name(), text: t }, true);
+      var me = name(), q = /\?\s*$/.test(t), n = ++this.n;
+      var R = ['GG 🔥', 'Carrément ! On lance une partie de CS ? 🔫', 'Je ramène les pizzas 🍕', 'Haha 😂', 'Bien vu 👀', 'Qui est chaud pour un Left 4 Dead ? 🧟', 'Ok, je te rejoins sur le serveur 🎮', 'Pause café ☕ et j’arrive'];
+      var text = n % 2 === 0 ? '@' + me + ' ' + (q ? 'bonne question ! Demande à l’orga 😉' : 'tu viens jouer ? 🎮') : (q ? 'Bonne question 🤔 Sûrement oui !' : R[Math.floor(Math.random() * R.length)]);
+      setTimeout(function () { self.push({ name: BOT, text: text }, false); }, 4000 + Math.random() * 1500);
+    },
+    reset: function () { this.seed(); this.n = 0; S.seen = 0; ls.set(SEEN_KEY, 0); apply({ api: 'annoeulan-chat', on: true, rev: 0, last: this.data.seq, messages: this.data.msgs, online: this.online() }, true, true); footer(); }
+  };
 
   poll();
 })();
