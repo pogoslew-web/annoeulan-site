@@ -162,6 +162,28 @@ try {
             al_log('Annonce ' . (post('on') === '1' ? 'affichée' : 'masquée'));
             redirect(['p' => post('back', 'announce')], 'Annonce enregistrée.');
 
+        /* --- suggestions de jeux --- */
+        case 'sugg_status':
+        case 'sugg_delete':
+            $sid = preg_replace('/[^a-z0-9_]/', '', (string)post('id'));
+            $st = post('status');
+            al_site_update(function (&$d) use ($action, $sid, $st) {
+                $list = al_suggestions($d);
+                foreach ($list as $i => &$g) {
+                    if ($g['id'] !== $sid) continue;
+                    if ($action === 'sugg_delete') unset($list[$i]);
+                    else $g['status'] = in_array($st, ['', 'ok', 'added', 'no'], true) ? $st : '';
+                }
+                unset($g);
+                $d['suggestions'] = array_values($list);
+            });
+            al_log($action === 'sugg_delete' ? 'Suggestion supprimée' : 'Suggestion mise à jour');
+            redirect(['p' => 'suggestions'], $action === 'sugg_delete' ? 'Suggestion supprimée.' : 'Suggestion mise à jour.');
+        case 'sugg_reset_votes':
+            al_site_update(function (&$d) { $d['suggestions'] = array_map(function ($g) { $g['votes'] = 0; $g['voters'] = []; return $g; }, al_suggestions($d)); });
+            al_log('Votes des suggestions remis à zéro');
+            redirect(['p' => 'suggestions'], 'Votes remis à zéro.');
+
         /* --- actualités --- */
         case 'news_import':
             al_site_update(function (&$d) { if (!is_array($d['news'])) $d['news'] = al_static_content()['news']; });
@@ -376,7 +398,7 @@ $tok = '<input type="hidden" name="csrf" value="' . h($csrf) . '">';
 $form = function ($action, $inner, $attrs = '') use ($tok) { return '<form method="post"' . $attrs . '>' . $tok . '<input type="hidden" name="action" value="' . h($action) . '">' . $inner . '</form>'; };
 $confirm = function ($msg) { return ' onsubmit="return confirm(\'' . h(addslashes($msg)) . '\')"'; };
 
-$NAV = ['dashboard' => 'Tableau de bord', 'announce' => 'Annonce', 'news' => 'Actualités', 'tournaments' => 'Tournois', 'games' => 'Jeux', 'vote' => 'Vote', 'rules' => 'Règles', 'settings' => 'Réglages'];
+$NAV = ['dashboard' => 'Tableau de bord', 'announce' => 'Annonce', 'news' => 'Actualités', 'tournaments' => 'Tournois', 'games' => 'Jeux', 'suggestions' => 'Suggestions', 'vote' => 'Vote', 'rules' => 'Règles', 'settings' => 'Réglages'];
 if (!isset($NAV[$page])) $page = 'dashboard';
 $body = '';
 
@@ -474,6 +496,22 @@ case 'games':
         }
     }
     $body .= $form('games_save', $rows . '<div class="sticky"><button class="btn">Enregistrer les changements</button></div>') . '</section>';
+    break;
+
+case 'suggestions':
+    $SST = ['' => 'En attente', 'ok' => 'Retenu', 'added' => 'Ajouté au catalogue', 'no' => 'Refusé (masqué)'];
+    $list = al_suggestions($site);
+    usort($list, function ($a, $b) { return [(int)$b['votes'], $b['at'] ?? 0] <=> [(int)$a['votes'], $a['at'] ?? 0]; });
+    $body .= '<section class="card"><h2>Suggestions des joueurs (' . count($list) . ')</h2><p class="muted">Les joueurs proposent des jeux et votent depuis l’accueil du site, sur le réseau de la LAN (un vote par appareil). Indique ici la décision : elle s’affiche à côté de la suggestion. « Refusé » la masque du site.</p>';
+    if (!$list) $body .= '<p class="muted">Aucune suggestion.</p>';
+    foreach ($list as $g) {
+        $body .= '<article class="item"><div><span class="pill' . ($g['status'] === 'added' ? ' done' : ($g['status'] === 'ok' ? ' open' : ($g['status'] === 'no' ? ' closed' : ''))) . '">' . h($SST[$g['status'] ?? ''] ?? '') . '</span><h3>' . h($g['jeu']) . '</h3><p class="muted">'
+            . (int)$g['votes'] . ' vote' . ((int)$g['votes'] > 1 ? 's' : '') . ' · proposé par ' . h($g['pseudo'] ?: 'Anonyme') . (!empty($g['at']) ? ' le ' . date('d/m/Y', (int)$g['at']) : '') . '</p></div>'
+            . '<div class="actions">' . $form('sugg_status', '<input type="hidden" name="id" value="' . h($g['id']) . '"><div class="row"><select name="status" aria-label="Décision pour ' . h($g['jeu']) . '">' . opts($SST, $g['status'] ?? '') . '</select><button class="btn ghost small">OK</button></div>')
+            . $form('sugg_delete', '<input type="hidden" name="id" value="' . h($g['id']) . '"><button class="btn danger small">Supprimer</button>', $confirm('Supprimer cette suggestion ?')) . '</div></article>';
+    }
+    if ($list) $body .= $form('sugg_reset_votes', '<button class="link">Remettre tous les votes à zéro</button>', $confirm('Remettre tous les votes à zéro ?'));
+    $body .= '</section>';
     break;
 
 case 'tournaments':

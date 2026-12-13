@@ -175,6 +175,153 @@
     }).catch(function () { alert('Serveur de la LAN injoignable.'); });
   }
 
+  /* ---------- suggestions de jeux ---------- */
+  var SG = (function () {
+    var box = document.querySelector('.sugg-box');
+    if (!box) return null;
+    var fold = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+    var key = function (t) { return fold(t).replace(/[^a-z0-9]+/g, ''); };
+    var catalog = [].map.call(document.querySelectorAll('#view-games .game-card, #view-solo-games .game-card'), function (c) {
+      var a = c.querySelector('a[href^="fiches/"]'), h = c.querySelector('h2');
+      return { name: h ? h.textContent.trim() : '', key: key(c.dataset.name), alias: fold(c.dataset.search || '').split(/\s+/).filter(function (w) { return w.length > 2; }), href: a ? a.getAttribute('href') : '' };
+    }).filter(function (c) { return c.key; });
+    function inCatalog(name) {
+      var k = key(name); if (k.length < 2) return null;
+      for (var i = 0; i < catalog.length; i++) {
+        var c = catalog[i];
+        if (c.key === k || (k.length >= 6 && c.key.indexOf(k) >= 0) || (c.key.length >= 6 && k.indexOf(c.key) >= 0) || c.alias.indexOf(fold(name).trim()) >= 0) return c;
+      }
+      return null;
+    }
+    // suggestions présentes dans la page (contenu d'origine)
+    var original = [].map.call(box.querySelectorAll('.sugg-item[data-sid]'), function (it) {
+      var id = it.getAttribute('data-sid'), t = /^s_(\d{9,11})_/.exec(id);
+      return { id: id, jeu: ((it.querySelector('.sugg-item-name') || {}).textContent || '').trim(),
+        pseudo: ((it.querySelector('.sugg-item-meta') || {}).textContent || '').replace(/^\s*proposé par\s*/, '').trim(),
+        votes: parseInt((it.querySelector('.sugg-count') || {}).textContent, 10) || 0, at: t ? +t[1] : 0, status: '', voted: false };
+    });
+    var intro = (box.querySelector('.sugg-intro') || {}).textContent || '';
+    var crit = [].map.call(box.querySelectorAll('.sugg-criteria li'), function (li) { return li.textContent.trim(); });
+    var head = box.querySelector('h3');
+    var ICON = {
+      plus: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+      game: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1" fill="currentColor"/><circle cx="18" cy="13.5" r="1" fill="currentColor"/></svg>',
+      up: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',
+      check: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+    };
+    box.classList.add('sg');
+    box.innerHTML = '';
+    if (head) box.appendChild(head);
+    box.insertAdjacentHTML('beforeend',
+      '<span class="sg-stats" aria-live="polite"></span>'
+      + '<p class="sg-intro">' + esc(intro) + '</p>'
+      + (crit.length ? '<ul class="sg-criteria" aria-label="Critères pour être retenu">' + crit.map(function (c) { return '<li>' + ICON.check + esc(c) + '</li>'; }).join('') + '</ul>' : '')
+      + '<div class="sg-compose"></div><p class="sg-hint" aria-live="polite"></p>'
+      + '<div class="sg-toolbar"><span class="sg-title">Classement</span><div class="sg-sort" role="group" aria-label="Trier les suggestions"><button type="button" data-sort="top" class="on" aria-pressed="true">Populaires</button><button type="button" data-sort="new" aria-pressed="false">Récentes</button></div></div>'
+      + '<ol class="sg-list"></ol><button type="button" class="sg-more" hidden></button>');
+    var compose = box.querySelector('.sg-compose'), hint = box.querySelector('.sg-hint'), listEl = box.querySelector('.sg-list'),
+      more = box.querySelector('.sg-more'), stats = box.querySelector('.sg-stats');
+    var state = { list: original, sort: 'top', open: false, mode: '' };
+
+    function setMode(mode) {
+      if (state.mode === mode) return;
+      state.mode = mode;
+      compose.innerHTML = mode === 'lan'
+        ? '<form class="sg-form" novalidate><label class="sg-field">' + ICON.game + '<input name="jeu" maxlength="80" placeholder="Quel jeu aimerais-tu voir à la LAN ?" autocomplete="off" aria-label="Nom du jeu"></label>'
+          + '<input name="pseudo" class="sg-pseudo" maxlength="24" placeholder="Ton pseudo" aria-label="Ton pseudo (facultatif)" value="' + esc(myName()) + '">'
+          + '<button class="sg-submit">' + ICON.plus + '<span>Proposer</span></button></form>'
+        : '<p class="sg-note">' + ICON.game + '<span>Les propositions et les votes se font <strong>pendant la LAN</strong>, depuis le site du serveur. Voici le classement actuel.</span></p>';
+    }
+    function ago(ts) {
+      if (!ts) return '';
+      var d = Math.max(0, Date.now() / 1000 - ts), day = 86400;
+      if (d < 3600) return 'à l’instant';
+      if (d < day) return 'il y a ' + Math.floor(d / 3600) + ' h';
+      if (d < 30 * day) { var n = Math.floor(d / day); return n === 1 ? 'hier' : 'il y a ' + n + ' jours'; }
+      if (d < 365 * day) return 'il y a ' + Math.floor(d / 30 / day) + ' mois';
+      var y = Math.floor(d / 365 / day); return 'il y a ' + y + ' an' + (y > 1 ? 's' : '');
+    }
+    function render() {
+      var list = state.list.filter(function (g) { return g.status !== 'no'; }).slice();
+      list.sort(state.sort === 'new' ? function (a, b) { return (b.at - a.at) || (b.votes - a.votes); } : function (a, b) { return (b.votes - a.votes) || (a.at - b.at); });
+      var top = list.reduce(function (m, g) { return Math.max(m, g.votes); }, 0) || 1;
+      var total = list.reduce(function (m, g) { return m + g.votes; }, 0);
+      stats.textContent = list.length ? list.length + ' proposition' + (list.length > 1 ? 's' : '') + ' · ' + total + ' vote' + (total > 1 ? 's' : '') : '';
+      var limit = state.open ? list.length : 5, canVote = state.mode === 'lan';
+      listEl.innerHTML = list.length ? list.slice(0, limit).map(function (g, i) {
+        var cat = inCatalog(g.jeu), rank = state.sort === 'top' && g.votes > 0 ? i + 1 : 0;
+        var badge = g.status === 'added' ? '<span class="sg-badge added">' + ICON.check + 'Ajouté au catalogue</span>'
+          : g.status === 'ok' ? '<span class="sg-badge ok">Retenu</span>'
+          : cat ? '<a class="sg-badge added" href="' + esc(cat.href) + '" title="Voir la fiche de ' + esc(cat.name) + '">' + ICON.check + 'Déjà au catalogue</a>' : '';
+        return '<li class="sg-item' + (rank && rank <= 3 ? ' sg-podium sg-p' + rank : '') + (g.voted ? ' is-voted' : '') + '" data-sid="' + esc(g.id) + '">'
+          + '<span class="sg-rank" aria-hidden="true">' + (rank || '•') + '</span>'
+          + '<div class="sg-body"><div class="sg-line"><strong class="sg-name">' + esc(g.jeu) + '</strong>' + badge + '</div>'
+          + '<span class="sg-meta">par ' + esc(g.pseudo || 'Anonyme') + (g.at ? ' · ' + ago(g.at) : '') + '</span>'
+          + '<span class="sg-meter" aria-hidden="true"><i style="width:' + Math.round(g.votes * 100 / top) + '%"></i></span></div>'
+          + '<button type="button" class="sg-vote' + (g.voted ? ' on' : '') + '" data-vote="' + esc(g.id) + '"' + (canVote ? '' : ' disabled') + ' aria-pressed="' + (g.voted ? 'true' : 'false') + '" aria-label="' + (g.voted ? 'Retirer mon vote pour ' : 'Voter pour ') + esc(g.jeu) + ' (' + g.votes + ' vote' + (g.votes > 1 ? 's' : '') + ')">'
+          + ICON.up + '<b>' + g.votes + '</b></button></li>';
+      }).join('') : '<li class="sg-empty">Aucune suggestion pour l’instant : propose le premier jeu !</li>';
+      more.hidden = list.length <= 5;
+      more.textContent = state.open ? 'Réduire la liste' : 'Voir les ' + (list.length - 5) + ' autres suggestions';
+    }
+    function checkInput() {
+      var f = box.querySelector('.sg-form'); if (!f) return;
+      var v = f.jeu.value.trim(), btn = f.querySelector('.sg-submit'), cat = v.length >= 2 && inCatalog(v), dup = null;
+      state.list.forEach(function (g) { if (v.length >= 2 && key(g.jeu) === key(v)) dup = g; });
+      btn.disabled = !v || !!cat || !!dup;
+      hint.className = 'sg-hint' + (cat || dup ? ' info' : '');
+      hint.innerHTML = cat ? '« ' + esc(cat.name) + ' » est déjà au catalogue. <a href="' + esc(cat.href) + '">Voir la fiche</a>'
+        : dup ? '« ' + esc(dup.jeu) + ' » est déjà proposé : <button type="button" class="sg-link" data-goto="' + esc(dup.id) + '">vote pour lui</button>' : '';
+    }
+    function say(msg, ok) { hint.className = 'sg-hint ' + (ok ? 'ok' : 'err'); hint.textContent = msg; }
+    box.addEventListener('input', function (e) { if (e.target.name === 'jeu') checkInput(); });
+    box.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target, jeu = f.jeu.value.trim(), name = f.pseudo.value.trim();
+      if (!jeu) return say('Indique le nom du jeu.', false);
+      var btn = f.querySelector('.sg-submit'); btn.disabled = true;
+      fetchSite(new URLSearchParams({ action: 'suggest', jeu: jeu, name: name })).then(function (d) {
+        apply(d);
+        if (d.ok) {
+          if (name) setName(name);
+          f.jeu.value = ''; state.sort = 'new'; syncSort(); render();
+          say('Merci ! « ' + jeu + ' » est ajouté à la liste. Les autres joueurs peuvent maintenant voter.', true);
+          var first = listEl.querySelector('.sg-item'); if (first) first.classList.add('sg-new');
+        } else { say(d.error || 'Impossible d’ajouter la suggestion.', false); btn.disabled = false; }
+      }).catch(function () { say('Serveur de la LAN injoignable.', false); btn.disabled = false; });
+    });
+    box.addEventListener('click', function (e) {
+      var v = e.target.closest('[data-vote]'), s = e.target.closest('[data-sort]'), g = e.target.closest('[data-goto]');
+      if (s) { state.sort = s.dataset.sort; syncSort(); render(); }
+      if (e.target.closest('.sg-more')) { state.open = !state.open; render(); }
+      if (g) {
+        state.open = true; render();
+        var it = listEl.querySelector('[data-sid="' + g.dataset.goto + '"]');
+        if (it) { it.scrollIntoView({ behavior: 'smooth', block: 'center' }); it.classList.remove('sg-flash'); void it.offsetWidth; it.classList.add('sg-flash'); }
+      }
+      if (v && !v.disabled) {
+        v.disabled = true;
+        var sid = v.dataset.vote;
+        state.list.forEach(function (x) { if (x.id === sid) { x.voted = !x.voted; x.votes += x.voted ? 1 : -1; } });
+        render();                                          // affichage immédiat, confirmé par le serveur
+        fetchSite(new URLSearchParams({ action: 'sugg_vote', sid: sid })).then(function (d) {
+          apply(d);
+          if (!d.ok) say(d.error || 'Vote impossible.', false);
+        }).catch(function () { say('Serveur de la LAN injoignable.', false); });
+      }
+    });
+    function syncSort() { [].forEach.call(box.querySelectorAll('[data-sort]'), function (b) { var on = b.dataset.sort === state.sort; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+    setMode('readonly'); render();
+    return {
+      update: function (list, mode) {
+        setMode(mode);
+        if (Array.isArray(list)) state.list = list.map(function (g) { return { id: g.id, jeu: g.jeu, pseudo: g.pseudo || '', votes: +g.votes || 0, at: +g.at || 0, status: g.status || '', voted: !!g.voted }; });
+        var focus = document.activeElement && box.contains(document.activeElement) && document.activeElement.matches('input');
+        render(); if (!focus) checkInput();
+      }
+    };
+  })();
+
   /* ---------- tout appliquer ---------- */
   function apply(d) {
     if (!d || d.api !== 'annoeulan-site') return;
@@ -189,26 +336,36 @@
       if (d.settings && d.settings.server_ip) [].forEach.call(document.querySelectorAll('.srv-ip'), function (e) { e.textContent = d.settings.server_ip; });
     }
     tournaments(d.tournaments || []);
+    if (SG) SG.update(Array.isArray(d.suggestions) ? d.suggestions : null, isStatic ? 'readonly' : 'lan');
     document.dispatchEvent(new CustomEvent('annoeulan:site', { detail: d }));
   }
   // Premier essai : si site.php ne répond pas (pas de serveur), on n'insiste pas.
   // Ensuite : rafraîchissement toutes les 20 s (60 s si la page est en arrière-plan).
+  function goOnline(d) {
+    if (!online) { online = true; isStatic = false; adminLinks.forEach(function (a) { a.setAttribute('href', 'admin.php'); }); }
+    apply(d);
+  }
   function load() {
     fetchSite().then(function (d) {
-      if (!online) { online = true; adminLinks.forEach(function (a) { a.setAttribute('href', 'admin.php'); }); }
-      apply(d);
+      goOnline(d);
       setTimeout(load, document.hidden ? 60000 : 20000);
     }).catch(function () {
       if (online) return setTimeout(load, 60000);
       loadStatic();
     });
   }
+  // Sans serveur de LAN : contenu publié en ligne. À chaque rafraîchissement, on revérifie d'abord
+  // le serveur de la LAN (une erreur passagère au chargement ne doit pas figer la page en lecture seule).
+  var tries = 0;
   function loadStatic() {
+    tries++;
+    var next = function () { setTimeout(function () { fetchSite().then(function (d) { goOnline(d); setTimeout(load, 20000); }, loadStatic); }, tries < 3 ? 3000 : (document.hidden ? 300000 : 120000)); };
     fetchStatic().then(function (d) {
+      if (online) return;
       isStatic = true;
       apply(d);
-      setTimeout(loadStatic, document.hidden ? 300000 : 120000);
-    }).catch(function () { if (isStatic) setTimeout(loadStatic, 300000); });
+      next();
+    }).catch(next);
   }
   if (location.protocol !== 'file:') load();
 })();

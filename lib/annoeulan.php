@@ -179,8 +179,23 @@ function al_static_content() {
     if (preg_match_all('/<div class="rule-item">.*?<strong>(.*?)<\/strong><p>(.*?)<\/p>/s', $html, $m, PREG_SET_ORDER)) {
         foreach ($m as $r) $rules[] = ['id' => al_id(), 'title' => html_entity_decode($r[1], ENT_QUOTES, 'UTF-8'), 'text' => html_entity_decode($r[2], ENT_QUOTES, 'UTF-8')];
     }
-    return ['news' => $news, 'rules' => $rules];
+    $sugg = [];
+    if (preg_match_all('/<div class="sugg-item" data-sid="([^"]+)">.*?sugg-item-name">(.*?)<\/div>.*?sugg-item-meta">(.*?)<\/div>.*?sugg-count">(\d+)/s', $html, $m, PREG_SET_ORDER)) {
+        foreach ($m as $g) {
+            $at = preg_match('/^s_(\d{9,11})_/', $g[1], $t) ? (int)$t[1] : time();
+            $sugg[] = ['id' => preg_replace('/[^a-z0-9_]/', '', $g[1]), 'jeu' => html_entity_decode(trim($g[2]), ENT_QUOTES, 'UTF-8'),
+                'pseudo' => html_entity_decode(trim(preg_replace('/^proposé par\s*/u', '', $g[3])), ENT_QUOTES, 'UTF-8'),
+                'votes' => (int)$g[4], 'at' => $at, 'status' => '', 'voters' => []];
+        }
+    }
+    return ['news' => $news, 'rules' => $rules, 'suggestions' => $sugg];
 }
+
+/** Suggestions de jeux : celles du site d'origine tant que rien n'a été modifié. */
+function al_suggestions($d) {
+    return is_array($d['suggestions'] ?? null) ? $d['suggestions'] : al_static_content()['suggestions'];
+}
+function al_voter() { return substr(hash('sha256', 'annoeulan|' . al_client_ip()), 0, 16); }
 
 /* ---------- contenu géré par le panneau ---------- */
 
@@ -191,6 +206,7 @@ function al_site_defaults() {
         'rules' => null,         // null = garder les règles d'origine du site
         'games' => (object)[],   // id => ['status' => dispo|soon|off|bug|hidden, 'note' => '']
         'tournaments' => [],
+        'suggestions' => null,   // null = garder les suggestions d'origine du site
         'settings' => ['server_ip' => '', 'vote_admin_only' => false, 'next_lan' => '', 'lan_name' => ''],
     ];
 }

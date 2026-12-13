@@ -35,3 +35,9 @@ Adresse : https://pogoslew-web.github.io/annoeulan-site/admin.html (aussi via le
 - Code oublié : « Réinitialiser cet appareil » sur l'écran de connexion, puis saisir à nouveau un jeton.
 - Pour couper tout accès : supprimer le jeton sur https://github.com/settings/personal-access-tokens.
 - En ligne, les inscriptions aux tournois se font par l'organisateur dans le panneau (pas de serveur pour les joueurs). Pendant la LAN, le serveur garde son propre panneau `admin.php`, avec inscriptions et votes en direct.
+
+## Suggestions de jeux
+
+- Pendant la LAN (site servi par le serveur, avec `site.php`), les joueurs proposent des jeux et votent depuis l'accueil : un vote par appareil, que l'on peut retirer ; 3 propositions maximum par appareil et par heure. Les jeux déjà au catalogue et les doublons sont signalés pendant la saisie.
+- Sur le site en ligne, le classement est affiché en lecture seule.
+- Dans les panneaux d'administration, onglet **Suggestions** : marquer une suggestion « Retenu », « Ajouté au catalogue » ou « Refusé » (masquée du site), ou la supprimer.

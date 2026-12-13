@@ -20,11 +20,12 @@
   var STATUS = { '': 'Comme sur le site', dispo: 'Disponible', soon: 'À venir', off: 'Indisponible', bug: 'Bug signalé', hidden: 'Masqué' };
   var ORIG = { dispo: 'Disponible', soon: 'À venir', off: 'Indisponible', bug: 'Bug signalé', missing: 'Fichier manquant' };
   var TSTATUS = { open: 'Inscriptions ouvertes', closed: 'Inscriptions fermées', running: 'En cours', done: 'Terminé' };
-  var NAV = { dashboard: 'Tableau de bord', announce: 'Annonce', news: 'Actualités', tournaments: 'Tournois', games: 'Jeux', rules: 'Règles', settings: 'Réglages' };
+  var NAV = { dashboard: 'Tableau de bord', announce: 'Annonce', news: 'Actualités', tournaments: 'Tournois', games: 'Jeux', suggestions: 'Suggestions', rules: 'Règles', settings: 'Réglages' };
 
   var app = document.getElementById('app');
   var enc = new TextEncoder(), dec = new TextDecoder();
-  var token = null, site = null, sha = null, catalog = [], orig = { news: [], rules: [] };
+  var token = null, site = null, sha = null, catalog = [], orig = { news: [], rules: [], suggestions: [] };
+  var SST = { '': 'En attente', ok: 'Retenu', added: 'Ajouté au catalogue', no: 'Refusé (masqué)' };
   var page = 'dashboard', editId = '', flashMsg = null, busy = false, lastAct = Date.now(), history = null;
 
   /* ---------- outils ---------- */
@@ -78,7 +79,7 @@
     }, function () { throw new Error('GitHub injoignable : vérifie ta connexion Internet.'); });
   }
   function defaults() {
-    return { announcement: { on: false, text: '', level: 'info' }, news: null, rules: null, games: {}, tournaments: [],
+    return { announcement: { on: false, text: '', level: 'info' }, news: null, rules: null, games: {}, tournaments: [], suggestions: null,
       settings: { server_ip: '', vote_admin_only: false, next_lan: '', lan_name: '' } };
   }
   function normalize(d) {
@@ -156,6 +157,12 @@
         var d = (n.querySelector('.news-date') || {}).textContent || '', p = d.trim().split('/');
         return { id: uid(), date: p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : today(), title: ((n.querySelector('strong') || {}).textContent || '').trim(),
           text: ((n.querySelector('p') || {}).textContent || '').replace(/\\n/g, '\n').trim(), pinned: false };
+      });
+      orig.suggestions = [].map.call(doc.querySelectorAll('.sugg-item[data-sid]'), function (it) {
+        var id = it.getAttribute('data-sid'), t = /^s_(\d{9,11})_/.exec(id);
+        return { id: id.replace(/[^a-z0-9_]/g, ''), jeu: ((it.querySelector('.sugg-item-name') || {}).textContent || '').trim(),
+          pseudo: ((it.querySelector('.sugg-item-meta') || {}).textContent || '').replace(/^\s*proposé par\s*/, '').trim(),
+          votes: parseInt((it.querySelector('.sugg-count') || {}).textContent, 10) || 0, at: t ? +t[1] : 0, status: '', voters: [] };
       });
       orig.rules = [].map.call(doc.querySelectorAll('#view-rules .rule-item'), function (r) {
         return { id: uid(), title: ((r.querySelector('strong') || {}).textContent || '').trim(), text: ((r.querySelector('p') || {}).textContent || '').trim() };
@@ -300,6 +307,19 @@
       if (!catalog.length) rows = '<p class="flash err">Impossible de lire la liste des jeux dans index.html.</p>';
       return '<section class="card"><h2>État des jeux</h2><p class="muted">Change la disponibilité affichée sur le site (badge et bouton de téléchargement), ajoute une note, ou masque un jeu. « Comme sur le site » garde l’état d’origine.</p>'
         + '<input class="search" type="search" placeholder="Filtrer les jeux…" data-filter aria-label="Filtrer les jeux"><form data-f="games">' + rows + '<div class="sticky"><button class="btn">Enregistrer les changements</button></div></form></section>';
+    },
+    suggestions: function () {
+      var list = (Array.isArray(site.suggestions) ? site.suggestions : orig.suggestions).slice()
+        .sort(function (a, b) { return (b.votes - a.votes) || (b.at - a.at); });
+      var h = '<section class="card"><h2>Suggestions des joueurs (' + list.length + ')</h2><p class="muted">Les joueurs proposent des jeux et votent pendant la LAN (sur le site du serveur). Indique ici ta décision : elle s’affiche à côté de la suggestion sur le site en ligne. « Refusé » la masque.</p>';
+      if (!list.length) h += '<p class="muted">Aucune suggestion.</p>';
+      h += list.map(function (g) {
+        var cls = g.status === 'added' ? ' done' : g.status === 'ok' ? ' open' : g.status === 'no' ? ' closed' : '';
+        return '<article class="item"><div><span class="pill' + cls + '">' + esc(SST[g.status || '']) + '</span><h3>' + esc(g.jeu) + '</h3><p class="muted">' + g.votes + ' vote' + (g.votes > 1 ? 's' : '') + ' · proposé par ' + esc(g.pseudo || 'Anonyme') + (g.at ? ' le ' + new Date(g.at * 1000).toLocaleDateString('fr-FR') : '') + '</p></div>'
+          + '<div class="actions"><form data-f="sugg"><input type="hidden" name="id" value="' + esc(g.id) + '"><div class="row"><select name="status" aria-label="Décision pour ' + esc(g.jeu) + '">' + opts(SST, g.status || '') + '</select><button class="btn ghost small">OK</button></div></form>'
+          + '<button class="btn danger small" data-a="sugg-del" data-id="' + esc(g.id) + '">Supprimer</button></div></article>';
+      }).join('');
+      return h + '</section>';
     },
     tournaments: function () {
       var e = null;
@@ -464,6 +484,14 @@
         if (w) t.status = 'done';
       });
     },
+    sugg: function (fd) {
+      var id = fd.get('id'), st = SST[fd.get('status')] !== undefined ? fd.get('status') : '';
+      return save('Suggestion mise à jour', function (d) {
+        if (!Array.isArray(d.suggestions)) d.suggestions = clone(orig.suggestions);
+        var i = byId(d.suggestions, id); if (i < 0) return 'Suggestion introuvable.';
+        d.suggestions[i].status = st;
+      });
+    },
     settings: function (fd) {
       return save('Réglages modifiés', function (d) {
         d.settings.lan_name = clip(fd.get('lan_name'), 80);
@@ -516,6 +544,12 @@
     'rule-up': function (b) { return move(b.dataset.id, -1); },
     'rule-down': function (b) { return move(b.dataset.id, 1); },
     'tour-edit': function (b) { goto('tournaments', b.dataset.id); },
+    'sugg-del': function (b) {
+      if (confirm('Supprimer cette suggestion ?')) return save('Suggestion supprimée', function (d) {
+        if (!Array.isArray(d.suggestions)) d.suggestions = clone(orig.suggestions);
+        d.suggestions = d.suggestions.filter(function (g) { return g.id !== b.dataset.id; });
+      });
+    },
     'tour-del': function () {
       if (!confirm('Supprimer définitivement ce tournoi et ses inscrits ?')) return;
       var id = editId;
