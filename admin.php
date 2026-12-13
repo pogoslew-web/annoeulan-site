@@ -185,6 +185,49 @@ try {
             redirect(['p' => 'suggestions'], 'Votes remis à zéro.');
 
         /* --- actualités --- */
+        /* --- chat --- */
+        case 'chat_toggle':
+            $on = !empty($_POST['on']);
+            al_update('chat', function (&$d) use ($on) { $d['on'] = $on; });
+            al_log($on ? 'Chat ouvert' : 'Chat fermé');
+            redirect(['p' => 'chat'], $on ? 'Chat ouvert.' : 'Chat fermé : plus personne ne peut écrire.');
+        case 'chat_post':
+            $txt = al_text($_POST['text'] ?? '', 300);
+            if ($txt === '') redirect(['p' => 'chat'], 'Message vide.');
+            al_update('chat', function (&$d) use ($txt) {
+                $d += ['seq' => 0, 'on' => true, 'messages' => []];
+                $d['seq']++;
+                $d['messages'][] = ['id' => $d['seq'], 'name' => 'Organisation', 'text' => $txt, 'at' => time(), 'org' => true, 'by' => 'admin'];
+                $d['messages'] = array_slice($d['messages'], -200);
+            });
+            redirect(['p' => 'chat'], 'Message envoyé dans le chat.');
+        case 'chat_delete':
+        case 'chat_block':
+            $mid = (int)($_POST['id'] ?? 0);
+            $who = '';
+            al_update('chat', function (&$d) use ($mid, $action, &$who) {
+                $d += ['messages' => [], 'blocked' => []];
+                foreach ($d['messages'] as $m) if ($m['id'] === $mid) $who = $m['by'] ?? '';
+                if ($action === 'chat_block' && $who && $who !== 'admin') {
+                    $d['blocked'][] = $who;
+                    $d['blocked'] = array_values(array_unique($d['blocked']));
+                    $d['messages'] = array_values(array_filter($d['messages'], function ($m) use ($who) { return ($m['by'] ?? '') !== $who; }));
+                } else {
+                    $d['messages'] = array_values(array_filter($d['messages'], function ($m) use ($mid) { return $m['id'] !== $mid; }));
+                }
+                $d['rev'] = ($d['rev'] ?? 0) + 1;
+            });
+            al_log($action === 'chat_block' ? 'Appareil bloqué dans le chat' : 'Message du chat supprimé');
+            redirect(['p' => 'chat'], $action === 'chat_block' ? 'Appareil bloqué et ses messages supprimés.' : 'Message supprimé.');
+        case 'chat_unblock':
+            al_update('chat', function (&$d) { $d['blocked'] = []; });
+            al_log('Blocages du chat levés');
+            redirect(['p' => 'chat'], 'Tous les appareils peuvent de nouveau écrire.');
+        case 'chat_clear':
+            al_update('chat', function (&$d) { $d['messages'] = []; $d['rev'] = ($d['rev'] ?? 0) + 1; });
+            al_log('Chat effacé');
+            redirect(['p' => 'chat'], 'Chat effacé.');
+
         case 'news_import':
             al_site_update(function (&$d) { if (!is_array($d['news'])) $d['news'] = al_static_content()['news']; });
             al_log('Actualités importées depuis le site');
@@ -398,7 +441,7 @@ $tok = '<input type="hidden" name="csrf" value="' . h($csrf) . '">';
 $form = function ($action, $inner, $attrs = '') use ($tok) { return '<form method="post"' . $attrs . '>' . $tok . '<input type="hidden" name="action" value="' . h($action) . '">' . $inner . '</form>'; };
 $confirm = function ($msg) { return ' onsubmit="return confirm(\'' . h(addslashes($msg)) . '\')"'; };
 
-$NAV = ['dashboard' => 'Tableau de bord', 'announce' => 'Annonce', 'news' => 'Actualités', 'tournaments' => 'Tournois', 'games' => 'Jeux', 'suggestions' => 'Suggestions', 'vote' => 'Vote', 'rules' => 'Règles', 'settings' => 'Réglages'];
+$NAV = ['dashboard' => 'Tableau de bord', 'announce' => 'Annonce', 'news' => 'Actualités', 'tournaments' => 'Tournois', 'games' => 'Jeux', 'suggestions' => 'Suggestions', 'chat' => 'Chat', 'vote' => 'Vote', 'rules' => 'Règles', 'settings' => 'Réglages'];
 if (!isset($NAV[$page])) $page = 'dashboard';
 $body = '';
 
@@ -511,6 +554,29 @@ case 'suggestions':
             . $form('sugg_delete', '<input type="hidden" name="id" value="' . h($g['id']) . '"><button class="btn danger small">Supprimer</button>', $confirm('Supprimer cette suggestion ?')) . '</div></article>';
     }
     if ($list) $body .= $form('sugg_reset_votes', '<button class="link">Remettre tous les votes à zéro</button>', $confirm('Remettre tous les votes à zéro ?'));
+    $body .= '</section>';
+    break;
+
+case 'chat':
+    $chat = al_read('chat') + ['on' => true, 'messages' => [], 'presence' => [], 'blocked' => []];
+    $here = [];
+    foreach ($chat['presence'] as $pr) if (time() - $pr['at'] <= 30 && $pr['name'] !== '') $here[al_lower($pr['name'])] = $pr['name'];
+    $body .= '<section class="card"><h2>Chat de la LAN</h2><p class="muted">Le chat est accessible à tous les joueurs du réseau de la LAN, depuis le bouton « Chat » en bas à droite du site. Il n’existe pas sur le site en ligne.</p><p>'
+        . ($chat['on'] ? '<span class="pill open">Ouvert</span>' : '<span class="pill closed">Fermé</span>') . ' ' . count($here) . ' joueur' . (count($here) > 1 ? 's' : '') . ' sur le chat'
+        . ($here ? ' : ' . h(implode(', ', $here)) : '') . '</p><div class="row">'
+        . $form('chat_toggle', '<input type="hidden" name="on" value="' . ($chat['on'] ? '' : '1') . '"><button class="btn ' . ($chat['on'] ? 'ghost' : '') . '">' . ($chat['on'] ? 'Fermer le chat' : 'Ouvrir le chat') . '</button>')
+        . ($chat['blocked'] ? $form('chat_unblock', '<button class="btn ghost">Débloquer ' . (count($chat['blocked']) > 1 ? 'les ' . count($chat['blocked']) . ' appareils bloqués' : 'l’appareil bloqué') . '</button>') : '')
+        . ($chat['messages'] ? $form('chat_clear', '<button class="btn danger">Effacer tous les messages</button>', $confirm('Effacer tous les messages du chat ?')) : '') . '</div></section>';
+    $body .= '<section class="card"><h2>Écrire en tant qu’organisation</h2>' . $form('chat_post', '<div class="row"><input class="grow" name="text" maxlength="300" required placeholder="Ex. : Les pizzas sont arrivées !" aria-label="Message"><button class="btn">Envoyer</button></div>') . '</section>';
+    $msgs = array_reverse($chat['messages']);
+    $body .= '<section class="card"><h2>Derniers messages (' . count($msgs) . ')</h2>';
+    if (!$msgs) $body .= '<p class="muted">Aucun message.</p>';
+    foreach (array_slice($msgs, 0, 100) as $m) {
+        $body .= '<article class="item"><div><h3>' . h($m['name']) . (!empty($m['org']) ? ' <span class="pill open">Organisation</span>' : '') . ' <span class="muted small">' . date('d/m H:i', (int)$m['at']) . '</span></h3><p>' . h($m['text']) . '</p></div><div class="actions">'
+            . $form('chat_delete', '<input type="hidden" name="id" value="' . (int)$m['id'] . '"><button class="btn ghost small">Supprimer</button>')
+            . (empty($m['org']) ? $form('chat_block', '<input type="hidden" name="id" value="' . (int)$m['id'] . '"><button class="btn danger small">Bloquer</button>', $confirm('Bloquer l’appareil de ' . $m['name'] . ' et supprimer tous ses messages ?')) : '')
+            . '</div></article>';
+    }
     $body .= '</section>';
     break;
 

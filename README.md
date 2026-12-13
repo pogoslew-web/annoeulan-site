@@ -45,3 +45,9 @@ Adresse : https://pogoslew-web.github.io/annoeulan-site/admin.html (aussi via le
 ## Images
 
 Toutes les images des jeux (bannières, jaquettes, captures) sont hébergées dans le dépôt, dans `assets/img/` (`steam/<appid>/` et `wiki/`). Le site n'a besoin d'aucun accès à Internet pendant la LAN. Les grandes captures sont réduites à 1280 px et les miniatures à 600 px.
+
+## Chat de la LAN
+
+- Sur le réseau de la LAN, un bouton **Chat** apparaît en bas à droite de l'accueil et des fiches. Chacun choisit son pseudo (le même que pour le vote) et discute avec les autres joueurs. On peut mentionner quelqu'un avec `@pseudo`.
+- Le chat est géré par `chat.php` : messages dans `data/chat.json.php` (200 derniers), anti-flood, pseudos « Organisation » / « admin » réservés. Il n'apparaît pas sur le site en ligne.
+- Panneau d'administration, onglet **Chat** : ouvrir ou fermer le chat, écrire en tant qu'organisation, supprimer un message, bloquer un appareil, tout effacer.
