@@ -1,0 +1,20 @@
+/* Annoeu'LAN — éléments gérés depuis le panneau d'administration (accueil) */
+.al-announce{display:flex;gap:14px;align-items:flex-start;margin:18px 40px 0;padding:14px 18px;border-radius:12px;border:1px solid;border-left-width:4px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:alIn .4s ease}
+.al-announce p{margin:0;font-size:.95rem;line-height:1.5;color:var(--text-main,#f3eefc)}
+.al-announce .al-ico{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 .9rem var(--font-mono,monospace)}
+.al-announce.info{background:rgba(0,30,50,.78);border-color:rgba(0,240,255,.45)}.al-announce.info .al-ico{background:#00f0ff;color:#06121a}
+.al-announce.warn{background:rgba(45,28,4,.85);border-color:rgba(255,182,39,.55)}.al-announce.warn .al-ico{background:#ffb627;color:#1a0a05}
+.al-announce.success{background:rgba(4,40,22,.82);border-color:rgba(57,255,136,.5)}.al-announce.success .al-ico{background:#39ff88;color:#04160c}
+@keyframes alIn{from{opacity:0;transform:translateY(-6px)}}
+.al-hidden{display:none!important}
+.al-note{margin:8px 0 0!important;padding:6px 10px;border-radius:7px;background:rgba(255,182,39,.1);border:1px solid rgba(255,182,39,.35);color:#ffe0a3!important;font-size:.8rem!important}
+.al-empty{color:var(--text-muted,#a392c4);margin:0}
+.al-tourns{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:18px;padding:28px 40px 50px}
+.al-t-meta{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--text-muted,#a392c4);font-size:.88rem}
+.al-t-meta a{color:var(--neon-cyan,#00f0ff)}
+.al-t-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.al-t-ok{color:var(--green,#39ff88);font-weight:600;font-size:.9rem;flex:1 1 200px}
+.al-t-full{margin:0;color:var(--neon-amber,#ffb627);font-weight:700}
+.al-t-win{margin:0;padding:10px 14px;border-radius:10px;background:rgba(255,182,39,.1);border:1px solid rgba(255,182,39,.4)}
+.al-t-msg{min-height:0;color:#ffc2cc!important}.al-t-msg:empty{display:none}
+@media (max-width:760px){.al-announce{margin:12px 12px 0}.al-tourns{padding:16px 12px 40px;gap:14px}}

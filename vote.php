@@ -4,7 +4,7 @@
  *
  * À déposer sur le serveur de la LAN, dans le même dossier que index.html / index.php.
  * Aucune base de données : l'état est gardé dans data/vote-state.json
- * (le dossier data/ doit être accessible en écriture par PHP).
+ * (le dossier data/ doit être accessible en écriture par PHP). Fichier : data/vote-state.json.php
  *
  * API (réponses JSON) :
  *   GET  vote.php?action=state&cid=…                     état complet
@@ -18,12 +18,16 @@
  */
 
 header('Content-Type: application/json; charset=utf-8');
+// Panneau d'administration (facultatif) : option « seul l'organisateur lance / clôt les votes »
+$AL = is_file(__DIR__ . '/lib/annoeulan.php');
+if ($AL) require_once __DIR__ . '/lib/annoeulan.php';
 header('Cache-Control: no-store');
 
 const ONLINE_SECONDS = 40;      // un joueur est « connecté » s'il a donné signe de vie depuis 40 s
 const FORGET_SECONDS = 43200;   // on oublie les joueurs absents depuis 12 h
 $dir  = __DIR__ . '/data';
-$file = $dir . '/vote-state.json';
+$file = $dir . '/vote-state.json.php';   // commence par une ligne PHP « exit » : illisible depuis un navigateur
+$guard = "<?php exit; ?>\n";
 
 function out($data, $code = 200) {
     http_response_code($code);
@@ -51,9 +55,10 @@ function games_param() {
 
 if (!is_dir($dir) && !@mkdir($dir, 0775, true)) out(['ok' => false, 'error' => 'Dossier data/ impossible à créer'], 500);
 $fp = @fopen($file, 'c+');
-if (!$fp) out(['ok' => false, 'error' => 'Fichier data/vote-state.json non accessible en écriture'], 500);
+if (!$fp) out(['ok' => false, 'error' => 'Fichier data/vote-state.json.php non accessible en écriture'], 500);
 flock($fp, LOCK_EX);
 $raw   = stream_get_contents($fp);
+if (strpos((string)$raw, $guard) === 0) $raw = substr($raw, strlen($guard));
 $state = json_decode($raw ?: '', true);
 if (!is_array($state)) $state = [];
 $state += ['players' => [], 'session' => null, 'draw' => null, 'rev' => 0];
@@ -69,6 +74,12 @@ foreach ($state['players'] as $id => $p) {
 $name_of = function ($id) use (&$state) { return $state['players'][$id]['name'] ?? 'Quelqu’un'; };
 
 if ($action !== 'state' && !$cid) out(['ok' => false, 'error' => 'Identifiant manquant'], 400);
+$admin_only = $AL && !empty(al_site()['settings']['vote_admin_only']);
+$is_admin = $AL && al_is_admin();
+if ($admin_only && !$is_admin && in_array($action, ['start_vote', 'close_vote', 'reset', 'draw'], true)) {
+    flock($fp, LOCK_UN); fclose($fp);
+    out(['ok' => false, 'error' => 'Réservé à l’organisateur : connecte-toi au panneau d’administration sur cet appareil.'], 403);
+}
 
 switch ($action) {
     case 'state':
@@ -149,7 +160,7 @@ if ($changed) {
     $state['rev']++;
     ftruncate($fp, 0);
     rewind($fp);
-    fwrite($fp, json_encode($state, JSON_UNESCAPED_UNICODE));
+    fwrite($fp, $guard . json_encode($state, JSON_UNESCAPED_UNICODE));
     fflush($fp);
 }
 flock($fp, LOCK_UN);
@@ -173,5 +184,5 @@ if ($session) {
     unset($session['votes']);
 }
 
-out(['ok' => true, 'api' => 'annoeulan-vote', 'version' => 1, 'rev' => $state['rev'], 'now' => $now,
+out(['ok' => true, 'api' => 'annoeulan-vote', 'version' => 1, 'rev' => $state['rev'], 'now' => $now, 'admin_only' => $admin_only, 'is_admin' => $is_admin,
      'online' => $online, 'session' => $session, 'draw' => $state['draw']]);

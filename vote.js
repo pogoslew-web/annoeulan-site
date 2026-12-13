@@ -280,6 +280,10 @@
     }
     h += '</div></section>';
 
+    if (lan && S.server && S.server.admin_only && !S.server.is_admin) {   // option du panneau : seul l'organisateur pilote
+      h = h.replace(/(<button[^>]*data-act="(?:draw|draw-vote|start|close|reset)")/g, '$1 disabled title="Réservé à l’organisateur"');
+      h = h.replace('<section class="vt-card">', '<p class="vt-flash vt-orga">Tirages et votes sont lancés par l’organisateur. Tu peux voter dès qu’un vote est ouvert.</p><section class="vt-card">');
+    }
     var box = $('.vt-root');
     if (h !== lastHtml) {                       // on ne touche au DOM que si quelque chose a changé
       var keepFocus = document.activeElement && document.activeElement.name === 'pseudo' && root.contains(document.activeElement);

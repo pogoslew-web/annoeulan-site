@@ -77,3 +77,4 @@
   .vt-sticky{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:3}
   .vt-picker{max-height:260px}
 }
+.vt-orga{grid-column:1/-1}
