@@ -6,11 +6,26 @@ Le même dossier sert deux fois :
 
 ## Lancer le serveur de la LAN
 
+Sans WAMP ni autre serveur web :
+
 1. Copier tout le dossier du site sur le PC serveur (bouton « Code » → « Download ZIP » sur GitHub, puis décompresser).
 2. Windows : télécharger PHP sur https://windows.php.net/download/ (version **x64 Non Thread Safe**, fichier .zip) et le décompresser dans un dossier `php` à côté de `lancer-serveur-lan.bat`. Aucune installation ni configuration n'est nécessaire.
 3. Double-cliquer sur **`lancer-serveur-lan.bat`**. La fenêtre affiche l'adresse à donner aux joueurs (par exemple `http://192.168.1.10/`). Si Windows demande l'autorisation du pare-feu pour PHP, cocher « Réseaux privés ».
 4. Les joueurs (PC et téléphones connectés au même réseau / Wi-Fi) ouvrent cette adresse. Administration : la même adresse + `/admin.php`.
 5. Laisser la fenêtre ouverte pendant toute la LAN. Les données (chat, votes, suggestions…) sont dans le dossier `data/`, créé automatiquement.
+
+### Avec WampServer (recommandé si WAMP est déjà installé)
+
+Apache sert tous les joueurs en même temps : c'est la meilleure option pour une LAN avec beaucoup de monde.
+
+1. Copier le dossier du site dans `C:\wamp64\www\annoeulan` (adresse : `http://IP-du-PC/annoeulan/`).
+   Pour l'avoir directement sur `http://IP-du-PC/`, copier plutôt le contenu du dossier dans `C:\wamp64\www\` et renommer le `index.php` de WAMP qui s'y trouve (par exemple en `index-wamp.php`), sinon c'est la page d'accueil de WAMP qui s'affiche.
+2. Ouvrir l'accès aux autres appareils : clic gauche sur l'icône WAMP → Apache → `httpd-vhosts.conf`, et dans le bloc `<VirtualHost *:80>` de `localhost`, remplacer `Require local` par `Require all granted`. Enregistrer, puis clic gauche sur l'icône → « Redémarrer les services ».
+3. Si Windows demande l'autorisation du pare-feu pour Apache (`httpd.exe`), cocher « Réseaux privés ».
+4. Trouver l'adresse IP du PC (`ipconfig` dans une invite de commandes, ligne « Adresse IPv4 ») et la donner aux joueurs. Administration : la même adresse + `admin.php`.
+5. Dans l'administration (Réglages → Adresse du serveur affichée), saisir l'adresse, avec le sous-dossier s'il y en a un (ex. `192.168.1.10/annoeulan`).
+
+PHP 7.4 ou plus (toutes les versions de WAMP 3) ; aucun réglage PHP à changer. Les dossiers `data/` et `lib/` sont protégés par leurs fichiers `.htaccess`.
 
 Linux / macOS : `sh lancer-serveur-lan.sh` (port 8080 par défaut). Un serveur Apache ou Nginx avec PHP 7.4+ fonctionne aussi : il suffit d'y copier le dossier.
 
