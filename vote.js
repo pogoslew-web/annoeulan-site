@@ -118,7 +118,7 @@
     timer = setTimeout(function () {
       var call = S.joined && S.name ? api('join', { name: S.name }) : api('state');
       call.then(onServer).catch(function () { S.error = 'Connexion au serveur de vote perdue… nouvelle tentative.'; render(); }).then(loop);
-    }, visible ? 3000 : 10000);
+    }, visible ? 3000 : document.hidden ? 25000 : 10000);   // en veille : assez pour rester « connecté » (40 s)
   }
   document.addEventListener('visibilitychange', function () { if (S.mode === 'lan') loop(); });
 

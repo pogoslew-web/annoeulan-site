@@ -179,7 +179,16 @@ function al_catalog() {
 
 /** Actualités et règles présentes dans index.html (pour les importer dans le panneau). */
 function al_static_content() {
-    $html = (string)@file_get_contents(AL_ROOT . '/index.html');
+    // résultat mis en cache tant que index.html ne change pas (évite d'analyser 300 Ko à chaque rafraîchissement)
+    static $mem = null;
+    if ($mem !== null) return $mem;
+    $src = AL_ROOT . '/index.html';
+    $cache = al_file('static-cache');
+    if (is_file($cache) && is_file($src) && filemtime($cache) >= filemtime($src)) {
+        $c = al_decode((string)@file_get_contents($cache));
+        if (isset($c['news'], $c['rules'], $c['suggestions'])) return $mem = $c;
+    }
+    $html = (string)@file_get_contents($src);
     $news = [];
     if (preg_match_all('/<div class="news-item">\s*<span class="news-date">(.*?)<\/span>\s*<div class="news-body"><strong>(.*?)<\/strong><p>(.*?)<\/p>/s', $html, $m, PREG_SET_ORDER)) {
         foreach ($m as $n) {
@@ -202,7 +211,9 @@ function al_static_content() {
                 'votes' => (int)$g[4], 'at' => $at, 'status' => '', 'voters' => []];
         }
     }
-    return ['news' => $news, 'rules' => $rules, 'suggestions' => $sugg];
+    $mem = ['news' => $news, 'rules' => $rules, 'suggestions' => $sugg];
+    @file_put_contents($cache, al_encode($mem, false));
+    return $mem;
 }
 
 /** Suggestions de jeux : celles du site d'origine tant que rien n'a été modifié. */

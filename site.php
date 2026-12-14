@@ -48,6 +48,7 @@ function public_site() {
 
 $action = $_POST['action'] ?? '';
 if ($action === '') al_json(public_site());
+if (!al_is_lan_ip(al_client_ip())) al_json(['ok' => false, 'error' => 'Disponible uniquement sur le réseau de la LAN.'], 403);
 
 /* ---------- suggestions de jeux ---------- */
 if ($action === 'suggest' || $action === 'sugg_vote') {
@@ -103,12 +104,15 @@ try {
                 if ($t['status'] !== 'open') return 'Les inscriptions sont fermées.';
                 if ($idx !== null) return 'Ce pseudo est déjà inscrit.';
                 if ((int)$t['max'] > 0 && count($t['players']) >= (int)$t['max']) return 'Le tournoi est complet.';
-                $t['players'][] = ['name' => $name, 'at' => time()];
+                $t['players'][] = ['name' => $name, 'at' => time(), 'by' => al_voter()];
                 return '';
             }
             if ($action === 'unregister') {
                 if ($t['status'] !== 'open') return 'Les inscriptions sont fermées : demande à l’organisateur.';
                 if ($idx === null) return 'Ce pseudo n’est pas inscrit.';
+                // seul l'appareil qui a inscrit ce pseudo peut le désinscrire (l'orga le peut depuis le panneau)
+                $by = $t['players'][$idx]['by'] ?? '';
+                if ($by !== '' && $by !== al_voter()) return 'Seul l’appareil qui a inscrit ce pseudo peut le désinscrire : demande à l’organisateur.';
                 array_splice($t['players'], $idx, 1);
                 return '';
             }
