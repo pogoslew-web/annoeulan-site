@@ -127,7 +127,7 @@ $ORIG = ['dispo' => 'Disponible', 'soon' => 'À venir', 'off' => 'Indisponible',
 if (isset($_GET['export'])) {
     header('Content-Type: application/json; charset=utf-8');
     header('Content-Disposition: attachment; filename="annoeulan-sauvegarde-' . date('Y-m-d-His') . '.json"');
-    echo json_encode(['type' => 'annoeulan-backup', 'version' => 1, 'at' => time(), 'site' => al_site()], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    echo json_encode(['type' => 'annoeulan-backup', 'version' => 1, 'at' => time(), 'site' => al_site()], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRETTY_PRINT);
     al_log('Sauvegarde exportée');
     exit;
 }

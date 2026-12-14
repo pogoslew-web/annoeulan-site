@@ -10,6 +10,8 @@
   // Site en ligne (GitHub Pages, pas de serveur) : chat en mode démo, local à l'appareil, avec un robot qui répond.
   var DEMO = /(^|\.)github\.io$/.test(location.hostname) || /[?&]chat=demo\b/.test(location.search), DEMO_KEY = 'annoeulan-chat:demo', BOT = 'Annoeu’Bot';
   if (DEMO) SEEN_KEY += '-demo';
+  // adresse du serveur de la LAN (affichée sur l'accueil, modifiable dans l'administration)
+  var lanUrl = function () { var e = document.querySelector('.srv-ip'), ip = (e && e.textContent.trim()) || ls.get('annoeulan-chat:lan-ip', '') || '192.168.1.10'; if (e) ls.set('annoeulan-chat:lan-ip', ip); return 'http://' + ip.replace(/^https?:\/\//, '').replace(/\/.*$/, '') + '/'; };
   var cid = ls.get(CID_KEY, null);
   if (!cid) { cid = 'c' + Math.random().toString(36).slice(2) + Date.now().toString(36); ls.set(CID_KEY, cid); }
   var name = function () { return String(ls.get(NAME_KEY, '') || ''); };
@@ -122,7 +124,8 @@
         '<button class="ch-btn">OK</button></div><p class="ch-err" role="alert"></p></form>';
       var i = foot.querySelector('input'); if (S.open) i.focus(); return;
     }
-    foot.innerHTML = (DEMO ? '<p class="ch-demo"><b>Démo</b> ' + BOT + ' te répond, messages gardés sur cet appareil. En LAN : chat en direct. <button type="button" class="ch-demo-reset">Vider</button></p>' : '') +
+    foot.innerHTML = (DEMO ? '<p class="ch-demo"><b>Démo</b> ' + BOT + ' te répond, messages gardés sur cet appareil. <button type="button" class="ch-demo-reset">Vider</button></p>' +
+      '<a class="ch-golan" href="' + esc(lanUrl()) + '">' + ICON.chat + '<span><b>Tu es à la LAN ?</b> Ouvre le site du serveur pour le chat en direct</span><i>' + esc(lanUrl().replace(/^http:\/\//, '').replace(/\/$/, '')) + '</i></a>' : '') +
       '<div class="ch-me">Tu écris en tant que <b style="--h:' + hue(n) + '">' + esc(n) + '</b> <button type="button" class="ch-rename">' + ICON.edit + 'Changer</button></div>' +
       '<div class="ch-emo" hidden role="dialog" aria-label="Emojis"></div>' +
       '<form class="ch-send"><button type="button" class="ch-emo-btn" aria-label="Insérer un emoji" aria-expanded="false">' + ICON.smile + '</button><input name="t" maxlength="300" autocomplete="off" placeholder="Écris un message…" aria-label="Message"><button class="ch-btn" aria-label="Envoyer">' + ICON.send + '</button></form><p class="ch-err" role="alert"></p>';

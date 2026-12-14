@@ -31,7 +31,7 @@ $guard = "<?php exit; ?>\n";
 
 function out($data, $code = 200) {
     http_response_code($code);
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
 function clean_id($v) {
@@ -44,7 +44,7 @@ function clean_game($v) {
 }
 function clean_name($v) {
     $v = trim(preg_replace('/\s+/u', ' ', strip_tags((string)$v)));
-    return mb_substr($v, 0, 24);
+    return function_exists('mb_substr') ? mb_substr($v, 0, 24) : (preg_match('/^.{0,24}/us', $v, $m) ? $m[0] : '');
 }
 function games_param() {
     $g = $_POST['games'] ?? [];
@@ -158,10 +158,13 @@ switch ($action) {
 
 if ($changed) {
     $state['rev']++;
-    ftruncate($fp, 0);
-    rewind($fp);
-    fwrite($fp, $guard . json_encode($state, JSON_UNESCAPED_UNICODE));
-    fflush($fp);
+    $json = json_encode($state, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($json !== false) {                                    // ne jamais vider le fichier si l'encodage échoue
+        ftruncate($fp, 0);
+        rewind($fp);
+        fwrite($fp, $guard . $json);
+        fflush($fp);
+    }
 }
 flock($fp, LOCK_UN);
 fclose($fp);

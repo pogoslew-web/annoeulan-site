@@ -31,7 +31,7 @@ function al_decode($raw) {
     return is_array($d) ? $d : [];
 }
 function al_encode($d, $pretty = true) {
-    return AL_GUARD . json_encode($d, JSON_UNESCAPED_UNICODE | ($pretty ? JSON_PRETTY_PRINT : 0));
+    return AL_GUARD . json_encode($d, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | ($pretty ? JSON_PRETTY_PRINT : 0));
 }
 
 function al_read($name) {
@@ -54,9 +54,15 @@ function al_update($name, callable $fn) {
     flock($fp, LOCK_EX);
     $d = al_decode(stream_get_contents($fp));
     $result = $fn($d);
+    $out = al_encode($d);
+    if (strlen($out) <= strlen(AL_GUARD)) {                 // encodage impossible : on ne touche pas au fichier
+        flock($fp, LOCK_UN);
+        fclose($fp);
+        throw new RuntimeException('Données impossibles à enregistrer (data/' . $name . ')');
+    }
     ftruncate($fp, 0);
     rewind($fp);
-    fwrite($fp, al_encode($d));
+    fwrite($fp, $out);
     fflush($fp);
     flock($fp, LOCK_UN);
     fclose($fp);
@@ -95,8 +101,16 @@ function al_id($len = 8) { return bin2hex(random_bytes((int)ceil($len / 2))); }
 
 function al_text($v, $max = 200) {
     $v = trim(preg_replace('/[ \t]+/u', ' ', str_replace("\r", '', strip_tags((string)$v))));
-    return function_exists('mb_substr') ? mb_substr($v, 0, $max) : substr($v, 0, $max);
+    return al_cut($v, $max);
 }
+
+/** Coupe une chaîne UTF-8 sans casser de caractère (avec ou sans l'extension mbstring). */
+function al_cut($v, $max) {
+    $v = (string)$v;
+    if (function_exists('mb_substr')) return mb_substr($v, 0, $max);
+    return preg_match('/^.{0,' . (int)$max . '}/us', $v, $m) ? $m[0] : '';
+}
+function al_len($v) { return function_exists('mb_strlen') ? mb_strlen((string)$v) : (int)preg_match_all('/./us', (string)$v); }
 
 function al_name($v) { return al_text(preg_replace('/\s+/u', ' ', (string)$v), 24); }
 
@@ -106,7 +120,7 @@ function al_json($data, $code = 200) {
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
 

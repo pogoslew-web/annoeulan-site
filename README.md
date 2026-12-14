@@ -1,6 +1,20 @@
 # Annoeulan
 
-Site statique : ouvrir index.html.
+Le même dossier sert deux fois :
+- **en ligne** sur GitHub Pages (https://pogoslew-web.github.io/annoeulan-site/) : catalogue, fiches, actualités ; le chat y est en mode démo et le vote en mode « un seul appareil » ;
+- **pendant la LAN** sur un PC serveur avec PHP : tout est en direct pour tous les joueurs (chat, vote et tirage, suggestions, inscriptions aux tournois, administration).
+
+## Lancer le serveur de la LAN
+
+1. Copier tout le dossier du site sur le PC serveur (bouton « Code » → « Download ZIP » sur GitHub, puis décompresser).
+2. Windows : télécharger PHP sur https://windows.php.net/download/ (version **x64 Non Thread Safe**, fichier .zip) et le décompresser dans un dossier `php` à côté de `lancer-serveur-lan.bat`. Aucune installation ni configuration n'est nécessaire.
+3. Double-cliquer sur **`lancer-serveur-lan.bat`**. La fenêtre affiche l'adresse à donner aux joueurs (par exemple `http://192.168.1.10/`). Si Windows demande l'autorisation du pare-feu pour PHP, cocher « Réseaux privés ».
+4. Les joueurs (PC et téléphones connectés au même réseau / Wi-Fi) ouvrent cette adresse. Administration : la même adresse + `/admin.php`.
+5. Laisser la fenêtre ouverte pendant toute la LAN. Les données (chat, votes, suggestions…) sont dans le dossier `data/`, créé automatiquement.
+
+Linux / macOS : `sh lancer-serveur-lan.sh` (port 8080 par défaut). Un serveur Apache ou Nginx avec PHP 7.4+ fonctionne aussi : il suffit d'y copier le dossier.
+
+Astuce : donner une adresse IP fixe au PC serveur dans la box (bail DHCP réservé) et l'indiquer dans l'administration (Réglages → Adresse du serveur affichée) : c'est elle que le site affiche et vers laquelle pointe le bouton « Tu es à la LAN ? » du chat en ligne.
 
 ## Onglet « Vote » (choisir le prochain jeu pendant une LAN)
 
@@ -48,9 +62,9 @@ Toutes les images des jeux (bannières, jaquettes, captures) sont hébergées da
 
 ## Chat de la LAN
 
-- Sur le réseau de la LAN, un bouton **Chat** apparaît en bas à droite de l'accueil et des fiches. Chacun choisit son pseudo (le même que pour le vote) et discute avec les autres joueurs. On peut mentionner quelqu'un avec `@pseudo`.
+- Sur le réseau de la LAN, un bouton **Chat** apparaît en bas à droite de l'accueil et des fiches (onglet « Chat » dans la barre du bas sur téléphone). Chacun choisit son pseudo (le même que pour le vote) et discute avec les autres joueurs. On peut mentionner quelqu'un avec `@pseudo`.
 - Le chat est géré par `chat.php` : messages dans `data/chat.json.php` (200 derniers), anti-flood, pseudos « Organisation » / « admin » réservés. Il n'apparaît pas sur le site en ligne.
 - Emojis : bouton 😊 à gauche du champ (avec les derniers utilisés), raccourcis `:)` `:D` `;)` `:P` `<3`… convertis automatiquement ; un message composé seulement d'emojis s'affiche en grand.
 - Son de notification (généré par le navigateur, aucun fichier) pour les nouveaux messages quand le chat est fermé ou l'onglet en arrière-plan, son distinct quand on est mentionné avec `@pseudo`. Bouton cloche dans l'en-tête du chat pour le couper ; le titre de l'onglet affiche le nombre de messages non lus.
-- Sur le site en ligne (GitHub Pages, sans serveur), le chat fonctionne en **mode démo** : messages gardés sur l'appareil et un robot, Annoeu’Bot, qui répond (pour essayer emojis, son et mentions). Pour forcer la démo ailleurs : `index.html?chat=demo`.
+- Sur le site en ligne (GitHub Pages, sans serveur), le chat fonctionne en **mode démo**, avec un bouton « Tu es à la LAN ? » qui ouvre le site du serveur : messages gardés sur l'appareil et un robot, Annoeu’Bot, qui répond (pour essayer emojis, son et mentions). Pour forcer la démo ailleurs : `index.html?chat=demo`.
 - Panneau d'administration, onglet **Chat** : ouvrir ou fermer le chat, écrire en tant qu'organisation, supprimer un message, bloquer un appareil, tout effacer.

@@ -59,8 +59,8 @@ $action = $_POST['action'] ?? '';
 if ($action !== 'send') al_json(['ok' => false, 'error' => 'Action inconnue.'], 400);
 
 $text = trim(preg_replace("/[ \t]+/u", ' ', str_replace(["\r", "\n"], ' ', strip_tags((string)($_POST['text'] ?? '')))));
-$text = function_exists('mb_substr') ? mb_substr($text, 0, CHAT_MAX) : substr($text, 0, CHAT_MAX);
-$len = function_exists('mb_strlen') ? mb_strlen($name) : strlen($name);
+$text = al_cut($text, CHAT_MAX);
+$len = al_len($name);
 if ($len < 2) al_json(['ok' => false, 'error' => 'Choisis un pseudo (2 caractères minimum).'], 400);
 if ($text === '') al_json(['ok' => false, 'error' => 'Message vide.'], 400);
 

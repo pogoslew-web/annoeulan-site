@@ -57,7 +57,7 @@ if ($action === 'suggest' || $action === 'sugg_vote') {
             $list = al_suggestions($d);
             if ($action === 'suggest') {
                 $jeu = al_text(preg_replace('/\s+/u', ' ', (string)($_POST['jeu'] ?? '')), 80);
-                if ((function_exists('mb_strlen') ? mb_strlen($jeu) : strlen($jeu)) < 2) return 'Indique le nom du jeu.';
+                if (al_len($jeu) < 2) return 'Indique le nom du jeu.';
                 $key = al_lower(preg_replace('/[^\p{L}\p{N}]+/u', '', $jeu));
                 foreach ($list as $g) if (al_lower(preg_replace('/[^\p{L}\p{N}]+/u', '', $g['jeu'])) === $key) return 'Ce jeu est déjà proposé : vote pour lui dans la liste.';
                 $mine = count(array_filter($list, function ($g) use ($me) { return ($g['by'] ?? '') === $me && ($g['at'] ?? 0) > time() - 3600; }));
