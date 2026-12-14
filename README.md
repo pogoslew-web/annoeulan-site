@@ -14,9 +14,19 @@ Sans WAMP ni autre serveur web :
 4. Les joueurs (PC et téléphones connectés au même réseau / Wi-Fi) ouvrent cette adresse. Administration : la même adresse + `/admin.php`.
 5. Laisser la fenêtre ouverte pendant toute la LAN. Les données (chat, votes, suggestions…) sont dans le dossier `data/`, créé automatiquement.
 
-### Avec WampServer (recommandé si WAMP est déjà installé)
+### Avec WampServer (recommandé)
 
 Apache sert tous les joueurs en même temps : c'est la meilleure option pour une LAN avec beaucoup de monde.
+
+**Installation automatique**
+
+1. Installer WampServer (https://wampserver.aviatechno.net/ ou https://sourceforge.net/projects/wampserver/), le lancer une fois et attendre que l'icône soit verte.
+2. Télécharger le site (sur GitHub : « Code » → « Download ZIP ») et le décompresser.
+3. Double-cliquer sur **`installer-wamp.bat`** et accepter la demande d'administrateur (si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires » → « Exécuter quand même »).
+   Le script copie le site dans `C:\wamp64\www\annoeulan` (en gardant les données déjà présentes), ouvre Apache au réseau local (avec sauvegarde `httpd-vhosts.conf.avant-annoeulan`), autorise le port 80 dans le pare-feu, propose de passer le réseau en « Privé » s'il est « Public », vérifie la configuration, redémarre Apache, teste le site et affiche l'adresse à donner aux joueurs.
+4. Pour mettre le site à jour plus tard : télécharger la nouvelle version et relancer `installer-wamp.bat`.
+
+**Installation à la main**
 
 1. Copier le dossier du site dans `C:\wamp64\www\annoeulan` (adresse : `http://IP-du-PC/annoeulan/`).
    Pour l'avoir directement sur `http://IP-du-PC/`, copier plutôt le contenu du dossier dans `C:\wamp64\www\` et renommer le `index.php` de WAMP qui s'y trouve (par exemple en `index-wamp.php`), sinon c'est la page d'accueil de WAMP qui s'affiche.
