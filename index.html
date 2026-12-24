@@ -634,9 +634,9 @@ body{display:block;}
 @media(max-width:999px){#view-utils .legal-notice{margin-left:24px;margin-right:24px;}.tourn-page,.lans-wrap,.rules-wrap{padding-left:24px;padding-right:24px;}}
 @media(max-width:700px){.rules-wrap{grid-template-columns:1fr;}.tourn-page,.lans-wrap,.rules-wrap{padding-left:16px;padding-right:16px;}.tourn-card-header,.finished-header,.lan-header{flex-wrap:wrap;}#view-utils .legal-notice{margin-left:12px;margin-right:12px;}}
 </style>
-<style id="polish-index">@media (min-width:1700px){.games-grid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))!important}}@media (max-width:600px){.home-wrap{padding:16px 12px!important}.home-hero{flex-direction:column;padding:24px 18px!important}.home-hero>*{width:100%;max-width:100%}.search-wrap{flex:1 1 100%;width:100%}.search-input{width:100%}}.home-grid>*,.home-main,.home-section{min-width:0}.news-list,.news-list *{overflow-wrap:anywhere}input,select,textarea{max-width:100%;min-width:0}@media (max-width:600px){.sugg-input{flex:1 1 100%;width:100%}.sugg-input+*,.sugg-input~button{flex:1 1 auto}}@media (max-width:900px){.home-grid{grid-template-columns:minmax(0,1fr)!important}}.legal-notice{background:rgba(28,20,6,.88)!important;backdrop-filter:blur(8px)}.tag-btn{background:rgba(10,12,22,.82);backdrop-filter:blur(6px)}.view-stats{background:rgba(10,12,22,.75);padding:4px 10px;border-radius:8px}@media (max-width:760px){html,body{overflow-x:hidden}.sidebar{max-width:100vw;min-width:0;box-sizing:border-box}.nav-links{flex:1 1 0;min-width:0;max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}.nav-links::-webkit-scrollbar{display:none}.nav-links li,.nav-links a{flex:none;white-space:nowrap}.controls-right{flex-wrap:wrap;max-width:100%;min-width:0}.controls-right>*{min-width:0;max-width:100%}}</style>
+<style id="polish-index">@media (min-width:1700px){.games-grid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))!important}}@media (max-width:600px){.home-wrap{padding:16px 12px!important}.home-hero{flex-direction:column;padding:24px 18px!important}.home-hero>*{width:100%;max-width:100%}.search-wrap{flex:1 1 100%;width:100%}.search-input{width:100%}}.home-grid>*,.home-main,.home-section{min-width:0}.news-list,.news-list *{overflow-wrap:anywhere}input,select,textarea{max-width:100%;min-width:0}@media (max-width:600px){.sugg-input{flex:1 1 100%;width:100%}.sugg-input+*,.sugg-input~button{flex:1 1 auto}}@media (max-width:900px){.home-grid{grid-template-columns:minmax(0,1fr)!important}}.legal-notice{background:rgba(28,20,6,.88)!important;backdrop-filter:blur(8px)}.tag-btn{background:rgba(10,12,22,.82);backdrop-filter:blur(6px)}.view-stats{background:rgba(10,12,22,.75);padding:4px 10px;border-radius:8px}@media (max-width:760px){html,body{overflow-x:hidden}@supports (overflow:clip){html,body{overflow-x:clip}}.sidebar{max-width:100vw;min-width:0;box-sizing:border-box}.nav-links{flex:1 1 0;min-width:0;max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}.nav-links::-webkit-scrollbar{display:none}.nav-links li,.nav-links a{flex:none;white-space:nowrap}.controls-right{flex-wrap:wrap;max-width:100%;min-width:0}.controls-right>*{min-width:0;max-width:100%}}</style>
 <link rel="stylesheet" href="vote.css">
-<link rel="stylesheet" href="mobile-nav.css?v=6">
+<link rel="stylesheet" href="mobile-nav.css?v=7">
 <style id="polish-v2">.tags-bar{align-items:center}.tags-bar .tag-group{flex:none;font:700 .62rem var(--font-mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);opacity:.75;padding:0 2px 0 8px}.tags-bar .tag-group{color:var(--neon-cyan,#00f0ff);opacity:.9}.tags-bar .tag-break{flex-basis:100%;height:0}.tags-bar .tag-group-inline{margin-left:14px}@media (max-width:760px){.tags-bar{flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100%;min-width:0;width:auto;box-sizing:border-box;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:6px;mask-image:linear-gradient(90deg,#000 88%,transparent)}.tags-bar::-webkit-scrollbar{display:none}.tags-bar .tag-btn{flex:none!important}.tags-bar .tag-break{display:none}.tags-bar .tag-group{padding-left:10px}}</style>
 <link rel="stylesheet" href="content.css">
 <link rel="stylesheet" href="chat.css?v=6">
@@ -662,6 +662,7 @@ html.is-scrolling .game-card:hover{transform:none}
 #view-utils .game-banner.no-img{background:#2e1f4e!important}
 #view-utils .game-banner.no-img::after{width:46px;height:46px;opacity:.22;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a4 4 0 0 0-5.6 5.6L3 18l3 3 6.1-6.1a4 4 0 0 0 5.6-5.6l-2.3 2.3-2.6-.6-.6-2.6 2.5-2.7z'/%3E%3C/svg%3E")}
 </style>
+<style id="lisibilite">/* tailles minimales lisibles (cartes, badges, onglets) */.catalogue-grid .size-badge,.catalogue-grid .missing-badge,.catalogue-grid .status-badge-corner{font-size:.68rem}.catalogue-grid .card-actions .btn{font-size:.7rem;letter-spacing:.02em}body .tag-group,body .tag-group-inline{font-size:.7rem!important}.game-tag{font-size:.72rem}.sg-meta,.sg-badge{font-size:.72rem}@media (max-width:340px){.mnav a,.mnav button{font-size:10.5px}}</style>
 </head>
 <body>
 <div id="toast-container"></div>
@@ -696,7 +697,7 @@ html.is-scrolling .game-card:hover{transform:none}
     <div class="server-status">
         <div class="srv-header"><span class="status-indicator"></span> Serveur LAN</div>
         <div class="srv-ip-wrap">
-            <span class="srv-ip">192.168.1.10</span>
+            <span class="srv-ip">169.254.1.10/annoeulan</span>
             <button class="srv-copy" onclick="copyIP(this)" title="Copier l'IP">Copier</button>
         </div>
         <div class="srv-foot"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9 Q12 1 22 9"/><path d="M5.5 12.5 Q12 6.5 18.5 12.5"/><path d="M9 16 Q12 12.5 15 16"/><circle cx="12" cy="19" r="1.3" fill="currentColor" stroke="none"/></svg> <span class="ok">Réseau local actif</span></div>
@@ -1881,7 +1882,7 @@ html.is-scrolling .game-card:hover{transform:none}
         <p class="no-result-msg" id="utils-no-result" style="display:none;">Aucun utilitaire ne correspond à votre recherche.</p>
     <div class="games-grid catalogue-grid" id="utils-grid">
                 <div class="game-card missing" data-name=".net framework" data-tags="runtime .net">
-                <div class="game-banner" data-bg="utilitaires/.NET%20Framework/banner.jpg">
+                <div class="game-banner" data-bg="assets/img/utils/dotnet.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1895,7 +1896,7 @@ html.is-scrolling .game-card:hover{transform:none}
                 </div>
             </div>
                         <div class="game-card" data-name="daemon tools ultra" data-tags="Émulateur de disque virtuel">
-                <div class="game-banner" data-bg="utilitaires/Daemon%20Tools%20ULTRA/banner.jpg">
+                <div class="game-banner" data-bg="assets/img/utils/daemon-tools.jpg">
                     <span class="size-badge">28 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -1910,7 +1911,7 @@ html.is-scrolling .game-card:hover{transform:none}
                 </div>
             </div>
                         <div class="game-card" data-name="dgvoodoo2" data-tags="wrapper graphique">
-                <div class="game-banner" style="">
+                <div class="game-banner" data-bg="assets/img/utils/dgvoodoo2.jpg">
                     <span class="size-badge">9 Mo</span>
                                         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.6 5.6L3 18l3 3 6.1-6.1a4 4 0 0 0 5.6-5.6l-2.3 2.3-2.6-.6-.6-2.6 2.5-2.7z"/></svg>                </div>
                 <div class="game-card-content">
@@ -1925,7 +1926,7 @@ html.is-scrolling .game-card:hover{transform:none}
                 </div>
             </div>
                         <div class="game-card missing" data-name="directx end-user runtime" data-tags="runtime directx">
-                <div class="game-banner" data-bg="utilitaires/DirectX%20End-User%20Runtime/banner.jpg">
+                <div class="game-banner" data-bg="assets/img/utils/directx.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1939,7 +1940,7 @@ html.is-scrolling .game-card:hover{transform:none}
                 </div>
             </div>
                         <div class="game-card" data-name="gta iv multi client" data-tags="mod multijoueur">
-                <div class="game-banner" style="">
+                <div class="game-banner" data-bg="assets/img/steam/12210/header.jpg">
                     <span class="size-badge">27 Mo</span>
                                         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.6 5.6L3 18l3 3 6.1-6.1a4 4 0 0 0 5.6-5.6l-2.3 2.3-2.6-.6-.6-2.6 2.5-2.7z"/></svg>                </div>
                 <div class="game-card-content">
@@ -1954,7 +1955,7 @@ html.is-scrolling .game-card:hover{transform:none}
                 </div>
             </div>
                         <div class="game-card" data-name="gta iv multi server" data-tags="mod multijoueur">
-                <div class="game-banner" style="">
+                <div class="game-banner" data-bg="assets/img/steam/12210/header.jpg">
                     <span class="size-badge">9 Mo</span>
                                         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.6 5.6L3 18l3 3 6.1-6.1a4 4 0 0 0 5.6-5.6l-2.3 2.3-2.6-.6-.6-2.6 2.5-2.7z"/></svg>                </div>
                 <div class="game-card-content">
@@ -1969,7 +1970,7 @@ html.is-scrolling .game-card:hover{transform:none}
                 </div>
             </div>
                         <div class="game-card missing" data-name="mumble client" data-tags="communication vocale">
-                <div class="game-banner" data-bg="utilitaires/Mumble%20Client/banner.jpg">
+                <div class="game-banner" data-bg="assets/img/utils/mumble.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1983,7 +1984,7 @@ html.is-scrolling .game-card:hover{transform:none}
                 </div>
             </div>
                         <div class="game-card missing" data-name="pilote amd" data-tags="pilote gpu">
-                <div class="game-banner" data-bg="utilitaires/Pilote%20AMD/banner.jpg">
+                <div class="game-banner" data-bg="assets/img/utils/amd.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -1997,7 +1998,7 @@ html.is-scrolling .game-card:hover{transform:none}
                 </div>
             </div>
                         <div class="game-card missing" data-name="pilote nvidia" data-tags="pilote gpu">
-                <div class="game-banner" data-bg="utilitaires/Pilote%20NVIDIA/banner.jpg">
+                <div class="game-banner" data-bg="assets/img/utils/nvidia.jpg">
                     <span class="missing-badge">Fichier manquant</span>                                    </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -2011,7 +2012,7 @@ html.is-scrolling .game-card:hover{transform:none}
                 </div>
             </div>
                         <div class="game-card" data-name="smart steam emu" data-tags="Émulateur steam">
-                <div class="game-banner" data-bg="utilitaires/Smart%20Steam%20Emu/banner.jpg">
+                <div class="game-banner" data-bg="assets/img/utils/smart-steam-emu.jpg">
                     <span class="size-badge">64 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -2026,7 +2027,7 @@ html.is-scrolling .game-card:hover{transform:none}
                 </div>
             </div>
                         <div class="game-card missing" data-name="tunngle" data-tags="réseau virtuel lan">
-                <div class="game-banner" style="">
+                <div class="game-banner" data-bg="assets/img/utils/tunngle.jpg">
                     <span class="missing-badge">Fichier manquant</span>                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.6 5.6L3 18l3 3 6.1-6.1a4 4 0 0 0 5.6-5.6l-2.3 2.3-2.6-.6-.6-2.6 2.5-2.7z"/></svg>                </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -2040,7 +2041,7 @@ html.is-scrolling .game-card:hover{transform:none}
                 </div>
             </div>
                         <div class="game-card missing" data-name="visual c++ redistributables" data-tags="runtime c++">
-                <div class="game-banner" style="">
+                <div class="game-banner" data-bg="assets/img/utils/vcpp.jpg">
                     <span class="missing-badge">Fichier manquant</span>                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.6 5.6L3 18l3 3 6.1-6.1a4 4 0 0 0 5.6-5.6l-2.3 2.3-2.6-.6-.6-2.6 2.5-2.7z"/></svg>                </div>
                 <div class="game-card-content">
                     <div class="game-info">
@@ -2054,7 +2055,7 @@ html.is-scrolling .game-card:hover{transform:none}
                 </div>
             </div>
                         <div class="game-card" data-name="winrar 5.30" data-tags="archiveur">
-                <div class="game-banner" data-bg="utilitaires/Winrar%205.30/banner.jpg">
+                <div class="game-banner" data-bg="assets/img/utils/winrar.jpg">
                     <span class="size-badge">4 Mo</span>
                                                         </div>
                 <div class="game-card-content">
@@ -2113,7 +2114,7 @@ html.is-scrolling .game-card:hover{transform:none}
 <!-- ===== SONDAGE ===== -->
 
 </main>
-<footer><p>&copy; 2026 Association Annoeu&#039;LAN — Mis à jour le 07/12/2026 &nbsp;|&nbsp; <a href="#" style="color:var(--text-muted);">Administration</a></p></footer>
+<footer><p>&copy; 2026 Association Annoeu&#039;LAN — Mis à jour le 07/12/2026 <span data-admin-sep hidden>&nbsp;|&nbsp; </span><a href="#" style="color:var(--text-muted);display:none" hidden>Administration</a></p></footer>
 </div>
 
 <div id="modal_util__NET_Framework" class="modal" style="display:none;position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;background:rgba(5,0,15,0.85);align-items:center;justify-content:center;" onclick="closeModalOnLayout(event,'modal_util__NET_Framework')"><div class="modal-content"><span class="close-modal" onclick="closeModal('modal_util__NET_Framework')" tabindex="0" role="button">&times;</span><h3><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.6 5.6L3 18l3 3 6.1-6.1a4 4 0 0 0 5.6-5.6l-2.3 2.3-2.6-.6-.6-2.6 2.5-2.7z"/></svg> .NET Framework</h3><p>.NET Framework est un environnement d&#039;exécution Microsoft requis par certains jeux et launchers pour fonctionner correctement.</p><h4>Guide d'installation LAN</h4><pre>1. Téléchargez l&#039;archive.
@@ -2555,7 +2556,7 @@ function copyIP(btn) {
 </script>
 <script src="vote.js"></script>
 <script src="mobile-nav.js?v=6"></script>
-<script src="content.js"></script>
-<script src="chat.js?v=6"></script>
+<script src="content.js?v=2"></script>
+<script src="chat.js?v=9"></script>
 </body>
 </html>

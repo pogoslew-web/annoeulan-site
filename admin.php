@@ -1,7 +1,7 @@
 <?php
 /*
  * Annoeu'LAN — panneau d'administration.
- * Accessible uniquement depuis le réseau local (adresses privées), protégé par un code.
+ * Accessible uniquement depuis le PC serveur lui-même (http://localhost/...), protégé par un code.
  * Le code est choisi à la première ouverture ; pour le réinitialiser, supprimer data/admin.json.php sur le serveur.
  */
 require __DIR__ . '/lib/annoeulan.php';
@@ -26,11 +26,11 @@ function redirect($q, $msg = '', $type = 'ok') {
 function post($k, $d = '') { return $_POST[$k] ?? $d; }
 function fr_date($ts) { return date('d/m/Y H:i', (int)$ts); }
 
-/* ---------- 1. réseau local uniquement ---------- */
+/* ---------- 1. PC serveur uniquement ---------- */
 $ip = al_client_ip();
-if (!al_is_lan_ip($ip)) {
+if (!al_is_server_local($ip)) {
     http_response_code(403);
-    page_shell('Accès refusé', '<div class="card narrow center"><h1>Accès refusé</h1><p>Le panneau d’administration n’est accessible que depuis le réseau local de la LAN.</p><p class="muted">Adresse détectée : ' . h($ip) . '</p><a class="btn ghost" href="index.html">Retour au site</a></div>');
+    page_shell('Accès refusé', '<div class="card narrow center"><h1>Accès refusé</h1><p>Le panneau d’administration n’est accessible que <strong>sur le PC serveur</strong>, à l’adresse <code>http://localhost/…/admin.php</code>.</p><p class="muted">Adresse détectée : ' . h($ip) . '</p><a class="btn ghost" href="index.html">Retour au site</a></div>');
     exit;
 }
 
@@ -398,7 +398,7 @@ try {
         case 'settings':
             al_site_update(function (&$d) {
                 $ipv = trim((string)post('server_ip'));
-                $d['settings'] = ['server_ip' => preg_match('/^[A-Za-z0-9.:\-]{0,60}$/', $ipv) ? $ipv : '',
+                $d['settings'] = ['server_ip' => preg_match('#^[A-Za-z0-9.:\-/_]{0,100}$#', $ipv) ? $ipv : '',
                     'next_lan' => preg_match('/^\d{4}-\d{2}-\d{2}$/', post('next_lan')) ? post('next_lan') : '',
                     'lan_name' => al_text(post('lan_name'), 80), 'vote_admin_only' => post('vote_admin_only') === '1'];
             });
@@ -644,7 +644,7 @@ case 'settings':
     $body .= '<section class="card"><h2>Réglages du site</h2>' . $form('settings',
         '<label>Nom de la LAN (facultatif)<input name="lan_name" maxlength="80" value="' . h($s['lan_name']) . '" placeholder="Ex. : Annoeu’LAN #12"></label>'
         . '<div class="row"><label class="grow">Date de la prochaine LAN<input type="date" name="next_lan" value="' . h($s['next_lan']) . '"></label>'
-        . '<label class="grow">Adresse du serveur affichée<input name="server_ip" maxlength="100" value="' . h($s['server_ip']) . '" placeholder="192.168.1.10 (ou 192.168.1.10/annoeulan avec WAMP)"></label></div>'
+        . '<label class="grow">Adresse du serveur affichée<input name="server_ip" maxlength="100" value="' . h($s['server_ip']) . '" placeholder="169.254.1.10/annoeulan"></label></div>'
         . '<input type="hidden" name="vote_admin_only" value="' . ($s['vote_admin_only'] ? '1' : '') . '"><button class="btn">Enregistrer</button>') . '</section>';
     $body .= '<section class="card"><h2>Code administrateur</h2>' . $form('code_change',
         '<label>Code actuel<input type="password" name="old" required autocomplete="current-password"></label><div class="row"><label class="grow">Nouveau code<input type="password" name="new" minlength="6" required autocomplete="new-password"></label>'
