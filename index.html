@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<script>/* fetch de secours pour les vieux navigateurs (Switch, consoles) */
+if(!window.fetch&&window.Promise)window.fetch=function(u,o){o=o||{};return new Promise(function(ok,ko){var x=new XMLHttpRequest();x.open(o.method||'GET',u,true);var h=o.headers||{};for(var k in h)x.setRequestHeader(k,h[k]);x.onload=function(){var t=x.responseText;ok({ok:x.status>=200&&x.status<300,status:x.status,text:function(){return Promise.resolve(t)},json:function(){return Promise.resolve(JSON.parse(t))}})};x.onerror=function(){ko(new TypeError('reseau'))};x.send(o.body||null)})};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Annoeu&#039;LAN — Hub Réseau Local</title>
 <style>
@@ -2274,8 +2276,8 @@ function initGameCatalog(viewId, id){
     });
     var gridBtn=document.getElementById(id+'-btn-grid');
     var listBtn=document.getElementById(id+'-btn-list');
-    gridBtn?.addEventListener('click',function(){grid.classList.remove('list-mode');gridBtn.classList.add('active');listBtn.classList.remove('active');});
-    listBtn?.addEventListener('click',function(){grid.classList.add('list-mode');listBtn.classList.add('active');gridBtn.classList.remove('active');});
+    if(gridBtn)gridBtn.addEventListener('click',function(){grid.classList.remove('list-mode');gridBtn.classList.add('active');listBtn.classList.remove('active');});
+    if(listBtn)listBtn.addEventListener('click',function(){grid.classList.add('list-mode');listBtn.classList.add('active');gridBtn.classList.remove('active');});
 }
 initGameCatalog('view-games','games');
 initGameCatalog('view-solo-games','solo-games');
