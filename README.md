@@ -4,6 +4,14 @@ Le même dossier sert deux fois :
 - **en ligne** sur GitHub Pages (https://pogoslew-web.github.io/annoeulan-site/) : catalogue, fiches, actualités ; le chat y est en mode démo et le vote en mode « un seul appareil » ;
 - **pendant la LAN** sur un PC serveur avec PHP : tout est en direct pour tous les joueurs (chat, vote et tirage, suggestions, inscriptions aux tournois, administration).
 
+
+## Réseau avec serveur DHCP
+
+- Le PC serveur reçoit son adresse du DHCP (ou en a une fixe dans le même réseau) : elle est **détectée automatiquement** partout — adresse affichée sur le site (celle que le joueur utilise déjà, ou celle du PC serveur sur la LAN), installateur, `lancer-serveur-lan.bat`, panneau du serveur (`lan-admin` : « Accès des joueurs » et contrôle « Adresse du réseau DHCP »).
+- Les adresses sont classées : réseau privé du DHCP (192.168.x.x, 10.x.x.x, 172.16-31.x.x) d'abord, puis 169.254.x.x (aucune adresse reçue du DHCP), les cartes virtuelles (VirtualBox, Hyper-V, VPN…) en dernier.
+- **Nom du PC** : `http://NOM-DU-PC/` marche aussi, même si l'adresse change d'une LAN à l'autre (affiché par l'installateur et le panneau).
+- Conseil : si le DHCP tourne sur le PC serveur, ce PC garde une adresse fixe hors de la plage distribuée ; sinon, réserver son adresse dans le DHCP (même adresse à chaque LAN).
+
 ## Lancer le serveur de la LAN
 
 Sans WAMP ni autre serveur web :
@@ -48,7 +56,7 @@ Astuce : donner une adresse IP fixe au PC serveur dans la box (bail DHCP réserv
 L'installateur ajoute un panneau dans `www\lan-admin`, à ouvrir **sur le PC serveur uniquement** : **http://localhost/lan-admin/** (raccourci « Panneau LAN » sur le Bureau).
 - liste tous les sites du dossier `www` de WAMP ; **Désactiver / Réactiver** un site (ou tous d'un coup) : les autres PC voient une page « site désactivé » (message général ou propre à chaque site) qui **se recharge toute seule** dès que le site revient ; le PC serveur le voit toujours ;
 - une adresse inconnue (ex. `/annoeulan2`) affiche une page « introuvable » avec les liens vers les sites ouverts ;
-- **site par défaut** : `http://169.254.1.10/` ouvre directement le site choisi sur les autres PC ;
+- **site par défaut** : `http://<adresse du serveur>/` ouvre directement le site choisi sur les autres PC ;
 - **appareils connectés** (d'après le journal d'Apache) avec leur **pseudo** et leur **dernier jeu téléchargé**, **sauvegarde des données** d'un site en .zip, **réinitialisation du code admin** d'un site, adresses à donner aux joueurs, infos du serveur ;
 - les pages d'administration de chaque site (`admin*.php`, `admin*.html`…) ne s'ouvrent que sur le PC serveur.
 

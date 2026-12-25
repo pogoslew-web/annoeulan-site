@@ -40,7 +40,7 @@ function public_site() {
         'ok' => true, 'api' => 'annoeulan-site', 'version' => 1, 'suggestions' => $sugg,
         'announcement' => $s['announcement'], 'news' => $news, 'rules' => $s['rules'],
         'games' => (object)$s['games'], 'tournaments' => $tour,
-        'settings' => ['server_ip' => $s['settings']['server_ip'], 'next_lan' => $s['settings']['next_lan'],
+        'settings' => ['server_ip' => al_server_addr($s['settings']['server_ip']),   // détectée (DHCP) 'next_lan' => $s['settings']['next_lan'],
                        'lan_name' => $s['settings']['lan_name'], 'vote_admin_only' => (bool)$s['settings']['vote_admin_only']],
         'admin' => al_is_admin(),
         'local' => al_is_server_local(al_client_ip()),   // PC serveur : affiche le lien « Administration »
