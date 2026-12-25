@@ -152,7 +152,8 @@ try {
     if (-not $Simulation) {
       try {
         $bureau = [Environment]::GetFolderPath('Desktop')
-        if ($bureau) {
+        # avec les serveurs de jeux (annoeulan-mods), le raccourci « Panneau LAN.lnk » les lance et ouvre ce panneau : on le garde
+        if ($bureau -and -not (Test-Path -LiteralPath (Join-Path $bureau 'Panneau LAN.lnk'))) {
           [IO.File]::WriteAllText((Join-Path $bureau 'Panneau LAN.url'), "[InternetShortcut]`r`nURL=http://localhost/lan-admin/`r`n")
           Ok 'Raccourci « Panneau LAN » ajoute sur le Bureau.'
         }
